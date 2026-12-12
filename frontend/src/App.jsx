@@ -1,19 +1,30 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
-import Home from "./pages/Home";
-import CoworkingSpace from "./pages/CoworkingSpace";
-import Login from "./pages/Login";
+import LoginPage from "./pages/Login";
+
+import MainLayout from "./layouts/MainLayout";
+import HomePage from "./pages/Home";
+
+import CoworkingSpacePage from "./pages/CoworkingSpace";
+import CoworkingSpaceDetailPage from "./pages/CoworkingSpaceDetail";
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route
-        path="/coworking-spaces/:coworkingspaceId"
-        element={<CoworkingSpace />}
-      />
+      {/* Public route without the main layout (header / footer) */}
+      <Route path="/login" element={<LoginPage />} />
 
+      {/* Route wrapped in MainLayout (header / footer) */}
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/coworking-spaces" element={<CoworkingSpacePage />} />
+        <Route
+          path="/coworking-spaces/:coSpaceId"
+          element={<CoworkingSpaceDetailPage />}
+        />
+      </Route>
+
+      {/* Catch-all fallback for unknown URLs */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

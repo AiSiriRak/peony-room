@@ -1,97 +1,115 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "../components/Button";
-import { useEffect, useState } from "react";
 import { TextInput } from "../components/TextInput";
-import { getMe, logout } from "../features/auth";
+import { getMe } from "../features/auth";
 import { getLineLink } from "../features/line";
 
-function Home() {
+function HomePage() {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(null);
-
   const [coSpaceId, setCoSpaceId] = useState("");
   const [link, setLink] = useState("");
 
   useEffect(() => {
+    let isMounted = true;
+
     async function loadUserAndData() {
       try {
-        const accountdata = await getMe();
-        setUser(accountdata);
+        const accountData = await getMe();
+        if (isMounted) setUser(accountData);
       } catch (error) {
         console.error("Error fetching user:", error);
       }
     }
-    loadUserAndData();
 
-    return loadUserAndData;
-  }, [navigate]);
+    loadUserAndData();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleGetLineLink = async () => {
+    try {
+      const response = await getLineLink();
+      setLink(response.code);
+    } catch (error) {
+      console.error("Error getting LINE link:", error);
+    }
+  };
+
+  const handleGoToSpace = () => {
+    const trimmedId = coSpaceId.trim();
+    if (trimmedId) {
+      navigate(`/coworking-spaces/${trimmedId}`);
+    }
+  };
 
   return (
-    <div className="w-screen h-dvh flex justify-center items-center">
-      <div className="w-full flex flex-col justify-center items-center h-full gap-5 overflow-auto py-10">
-        {user && (
-          <div className="flex-1 justify-center items-center m-10">
-            <div className="text-h1 text-center">User : {user?.name}</div>
-            <div className="text-h3 text-center">Email : {user?.email}</div>
+    <div className="w-full min-h-[calc(100dvh-8rem)] flex items-center justify-center px-6 py-8">
+      <div className="w-full max-w-xl bg-white rounded-card shadow-card p-8 flex flex-col items-center gap-6">
+        {/* User Profile Section */}
+        {user ? (
+          <div className="w-full text-center border-b border-dark-gray pb-5">
+            <h1 className="text-h2 font-bold text-dark-pink">
+              Welcome, {user.name}
+            </h1>
+            <p className="text-body text-black/80">{user.email}</p>
+          </div>
+        ) : (
+          <div className="w-full text-center border-b border-dark-gray pb-5">
+            <h1 className="text-h2 font-bold text-dark-pink">
+              CoSpace Reservation
+            </h1>
+            <p className="text-body text-black/80">
+              Browse or jump directly to a coworking space
+            </p>
           </div>
         )}
+
+        {/* LINE Account Link Section (Logged-in users) */}
         {user && (
-          <div className="flex-1 justify-center items-center">
-            <Button
-              fullRound={true}
-              onClick={async () => {
-                try {
-                  const res = await getLineLink();
-                  setLink(res.code);
-                } catch (error) {
-                  console.error("Error get LINE link:", error);
-                }
-              }}
-              hideShadow={true}
-            >
+          <div className="w-full flex flex-col items-center gap-2 border-b border-dark-gray pb-5">
+            <Button fullRound hideShadow onClick={handleGetLineLink}>
               Get LINE Link
             </Button>
-            <p className="text-center text-h2">{link}</p>
+            {link && (
+              <p className="text-h3 font-semibold text-dark-pink tracking-wider bg-light-pink px-4 py-1 rounded-button">
+                {link}
+              </p>
+            )}
           </div>
         )}
-        <div className="flex-1 flex flex-col justify-center items-center gap-2">
-          <p> to coworking details</p>
+
+        {/* Quick Coworking Space Lookup */}
+        <div className="w-full flex flex-col items-center gap-3">
+          <p className="text-body font-medium text-black">
+            Go to Coworking Space Details
+          </p>
           <TextInput
             value={coSpaceId}
             onChange={setCoSpaceId}
-            placeholder="Enter co-space id"
-            className="w-80"
+            placeholder="Enter co-space ID"
+            className="w-full max-w-sm"
           />
-          <Button
-            fullRound={true}
-            onClick={() => {
-              if (coSpaceId.trim() != "")
-                navigate(`/coworking-spaces/${coSpaceId.trim()}`);
-            }}
-            hideShadow={true}
-          >
-            to co-working space
-          </Button>
+          <div className="flex flex-wrap justify-center gap-3 pt-1">
+            <Button fullRound hideShadow onClick={handleGoToSpace}>
+              View Space Details
+            </Button>
+            <Button
+              fullRound
+              hideShadow
+              onClick={() => navigate("/coworking-spaces")}
+            >
+              Browse All Spaces
+            </Button>
+          </div>
         </div>
-        <Button
-          fullRound={true}
-          onClick={async () => {
-            try {
-              await logout();
-              navigate("/login");
-            } catch (error) {
-              console.error("Error logout: ", error);
-            }
-          }}
-          hideShadow={true}
-        >
-          {user ? "Logout" : "To Login page"}
-        </Button>
       </div>
     </div>
   );
 }
 
-export default Home;
+export default HomePage;
