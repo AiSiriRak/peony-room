@@ -26,8 +26,8 @@ function Header() {
   };
 
   return (
-    <header className="w-full bg-white border-b border-dark-gray sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+    <header className="w-full bg-white border-b border-dark-gray sticky top-0 z-50 justify-center">
+      <div className="w-full mx-auto px-8 h-18 flex items-center justify-between gap-4">
         {/* Logo */}
         <Link to="/" className="text-h2 font-bold text-dark-pink shrink-0">
           Peony Room

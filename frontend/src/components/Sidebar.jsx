@@ -13,7 +13,7 @@ function Sidebar() {
           Home
         </NavLink>
         <NavLink to="/coworking-spaces" className={navLinkClass}>
-          Spaces
+          Co-working Spaces
         </NavLink>
       </nav>
     </aside>
