@@ -1,17 +1,22 @@
 import { Outlet } from "react-router-dom";
-import Navbar from "../components/Navbar";
+import Header from "../components/Header";
+import Sidebar from "../components/Sidebar";
 import Footer from "../components/Footer";
 
 function MainLayout() {
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Persistent Header / Navbar */}
-      <Navbar />
+      {/* Persistent Top Header */}
+      <Header />
 
-      {/* Active page renders */}
-      <main className="flex-1">
-        <Outlet />
-      </main>
+      {/* Middle Shell: Side Navigation + Active Page */}
+      <div className="flex-1 flex flex-col md:flex-row">
+        <Sidebar />
+
+        <main className="flex-1">
+          <Outlet />
+        </main>
+      </div>
 
       {/* Persistent Footer */}
       <Footer />

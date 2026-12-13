@@ -1,0 +1,63 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+import { Button } from "./Button";
+import { TextInput } from "./TextInput";
+
+import { logout } from "../features/auth";
+
+function Header() {
+  const navigate = useNavigate();
+  const isLoggedIn = Boolean(localStorage.getItem("token"));
+  const [coSpaceId, setCoSpaceId] = useState("");
+
+  const handleGoToSpace = (e) => {
+    e.preventDefault();
+    const trimmedId = coSpaceId.trim();
+    if (trimmedId) {
+      navigate(`/coworking-spaces/${trimmedId}`);
+      setCoSpaceId("");
+    }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/");
+  };
+
+  return (
+    <header className="w-full bg-white border-b border-dark-gray sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        {/* Logo */}
+        <Link to="/" className="text-h2 font-bold text-dark-pink shrink-0">
+          Peony Room
+        </Link>
+
+        {/* Search Box (press Enter to navigate) */}
+        <form onSubmit={handleGoToSpace} className="w-full max-w-sm">
+          <TextInput
+            value={coSpaceId}
+            onChange={setCoSpaceId}
+            placeholder="Search Co-working Space ID"
+            className="w-full"
+          />
+        </form>
+
+        {/* Auth Action */}
+        <div className="flex items-center gap-4 shrink-0">
+          {isLoggedIn ? (
+            <Button fullRound hideShadow onClick={handleLogout}>
+              Logout
+            </Button>
+          ) : (
+            <Button fullRound hideShadow onClick={() => navigate("/login")}>
+              Login
+            </Button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export default Header;
