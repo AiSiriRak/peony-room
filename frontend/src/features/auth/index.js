@@ -1,1 +1,2 @@
-export { login, logout, getMe } from "./api/authApi";
+export { AuthProvider, useAuth } from "./context/AuthContext";
+export { register, login, logout, getMe } from "./api/authApi";

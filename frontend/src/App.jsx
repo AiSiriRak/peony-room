@@ -1,18 +1,20 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
-import LoginPage from "./pages/Login";
+import LoginPage from "./pages/auth/LoginPage";
+import RegisterPage from "./pages/auth/RegisterPage"
 
 import MainLayout from "./layouts/MainLayout";
-import HomePage from "./pages/Home";
+import HomePage from "./pages/home/HomePage";
 
-import CoworkingSpacePage from "./pages/CoworkingSpace";
-import CoworkingSpaceDetailPage from "./pages/CoworkingSpaceDetail";
+import CoworkingSpacePage from "./pages/coworkingspaces/CoworkingSpacePage";
+import CoworkingSpaceDetailPage from "./pages/coworkingspaces/CoworkingSpaceDetailPage";
 
 function App() {
   return (
     <Routes>
       {/* Public route without the main layout (header / footer) */}
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
 
       {/* Route wrapped in MainLayout (header / footer) */}
       <Route element={<MainLayout />}>
