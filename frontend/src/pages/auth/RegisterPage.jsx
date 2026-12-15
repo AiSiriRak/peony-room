@@ -49,7 +49,7 @@ function RegisterPage() {
       setErrorText(
         error?.response?.data?.message ||
           error?.message ||
-          "Registration failed.",
+          "Registration failed."
       );
     } finally {
       setIsSubmitting(false);

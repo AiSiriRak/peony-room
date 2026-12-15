@@ -29,7 +29,7 @@ function LoginPage() {
       navigate("/");
     } catch (error) {
       setErrorText(
-        error?.response?.data?.message || error?.message || "Login failed.",
+        error?.response?.data?.message || error?.message || "Login failed."
       );
     } finally {
       setIsSubmitting(false);

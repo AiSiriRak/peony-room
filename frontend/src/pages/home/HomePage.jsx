@@ -23,7 +23,7 @@ function HomePage() {
       setLineCode(response.code);
     } catch (error) {
       setLineError(
-        error?.response?.data?.message || "Failed to generate LINE link code.",
+        error?.response?.data?.message || "Failed to generate LINE link code."
       );
     } finally {
       setIsGeneratingLine(false);
