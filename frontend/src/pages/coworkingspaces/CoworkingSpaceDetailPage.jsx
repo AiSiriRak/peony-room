@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import LoadingIcon from "../../assets/images/Loading.svg";
 import { Button } from "../../components/Button";
+import { ConfirmModal } from "../../components/ConfirmModal";
 import { useAuth } from "../../features/auth";
 import {
   useCoworkingSpace,
@@ -12,34 +13,31 @@ import {
 
 function CoworkingSpaceDetailPage() {
   const navigate = useNavigate();
-  const { coSpaceId } = useParams();
+  const { spaceId } = useParams();
   const { user, isAuthenticated } = useAuth();
 
-  const { space, isLoading, error } = useCoworkingSpace(coSpaceId);
+  const { space, isLoading, error } = useCoworkingSpace(spaceId);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
   const currentUserId = user?._id || user?.id || null;
   const isAdmin = user?.role === "admin";
+  const resolvedSpaceId = space?._id || space?.id || spaceId;
 
   const handleBookClick = () => {
     if (!isAuthenticated) {
       navigate("/login");
       return;
     }
-    navigate(`/coworking-spaces/${space._id}/book`);
+    navigate(`/coworking-spaces/${resolvedSpaceId}/book`);
   };
 
-  const handleDeleteSpace = async () => {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${space.name}"?`
-    );
-    if (!confirmed) return;
-
+  const handleConfirmDelete = async () => {
     try {
       setDeleteError("");
       setIsDeleting(true);
-      await deleteCoworkingSpace(space._id);
+      await deleteCoworkingSpace(resolvedSpaceId);
       navigate("/coworking-spaces");
     } catch (err) {
       setDeleteError(
@@ -123,7 +121,7 @@ function CoworkingSpaceDetailPage() {
                   hideShadow
                   color="white"
                   onClick={() =>
-                    navigate(`/coworking-spaces/${space._id}/edit`)
+                    navigate(`/coworking-spaces/${resolvedSpaceId}/edit`)
                   }
                 >
                   Edit Space
@@ -132,10 +130,12 @@ function CoworkingSpaceDetailPage() {
                   fullRound
                   hideShadow
                   color="white"
-                  disabled={isDeleting}
-                  onClick={handleDeleteSpace}
+                  onClick={() => {
+                    setDeleteError("");
+                    setIsDeleteModalOpen(true);
+                  }}
                 >
-                  {isDeleting ? "Deleting..." : "Delete Space"}
+                  Delete Space
                 </Button>
               </>
             )}
@@ -150,8 +150,6 @@ function CoworkingSpaceDetailPage() {
             </Button>
           </div>
         </div>
-
-        {deleteError && <p className="text-small text-red">{deleteError}</p>}
       </section>
 
       {/* Section 2: Reservations List */}
@@ -185,6 +183,18 @@ function CoworkingSpaceDetailPage() {
           </div>
         )}
       </section>
+
+      {/* Delete Confirmation Pop-up */}
+      <ConfirmModal
+        isOpen={isDeleteModalOpen}
+        title="Delete Co-working Space"
+        message={`Are you sure you want to delete\n"${space.name}"?\nThis action cannot be undone.`}
+        confirmLabel="Delete Space"
+        isLoading={isDeleting}
+        error={deleteError}
+        onConfirm={handleConfirmDelete}
+        onClose={() => setIsDeleteModalOpen(false)}
+      />
     </div>
   );
 }

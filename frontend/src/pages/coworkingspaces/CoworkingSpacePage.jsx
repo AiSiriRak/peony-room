@@ -5,7 +5,7 @@ import {
   SpaceFilterBar,
   SpaceCard,
   SpacePagination,
-} from "../features/coworkingspaces";
+} from "../../features/coworkingspaces";
 
 function CoworkingSpacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
