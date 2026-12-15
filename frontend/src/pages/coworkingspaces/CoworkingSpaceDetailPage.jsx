@@ -1,34 +1,53 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-<<<<<<< HEAD:frontend/src/pages/CoworkingSpaceDetail.jsx
-import LoadingIcon from "../assets/images/Loading.svg";
-import { Button } from "../components/Button";
+import LoadingIcon from "../../assets/images/Loading.svg";
+import { Button } from "../../components/Button";
+import { useAuth } from "../../features/auth";
 import {
   useCoworkingSpace,
+  deleteCoworkingSpace,
   SpaceReservationCard,
-} from "../features/coworkingspaces";
-||||||| 52059f9:frontend/src/pages/CoworkingSpaceDetail.jsx
-import { Button } from "../components/Button";
-import { getCoworkingSpace } from "../features/coworkingspaces";
-=======
-import { Button } from "../../components/Button";
-import { getCoworkingSpace } from "../../features/coworkingspaces";
->>>>>>> origin/feat/frontend/main:frontend/src/pages/coworkingspaces/CoworkingSpaceDetailPage.jsx
+} from "../../features/coworkingspaces";
 
 function CoworkingSpaceDetailPage() {
   const navigate = useNavigate();
-  const { spaceId } = useParams();
+  const { coSpaceId } = useParams();
+  const { user, isAuthenticated } = useAuth();
 
-  const { space, isLoading, error } = useCoworkingSpace(spaceId);
+  const { space, isLoading, error } = useCoworkingSpace(coSpaceId);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
-  // Replace with `const { user } = useAuth();` once AuthContext is added
-  let currentUserId = null;
-  try {
-    const storedUser = JSON.parse(localStorage.getItem("user") || "null");
-    currentUserId = storedUser?._id || storedUser?.id || null;
-  } catch {
-    currentUserId = null;
-  }
+  const currentUserId = user?._id || user?.id || null;
+  const isAdmin = user?.role === "admin";
+
+  const handleBookClick = () => {
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
+    navigate(`/coworking-spaces/${space._id}/book`);
+  };
+
+  const handleDeleteSpace = async () => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${space.name}"?`
+    );
+    if (!confirmed) return;
+
+    try {
+      setDeleteError("");
+      setIsDeleting(true);
+      await deleteCoworkingSpace(space._id);
+      navigate("/coworking-spaces");
+    } catch (err) {
+      setDeleteError(
+        err?.response?.data?.message || "Failed to delete co-working space."
+      );
+      setIsDeleting(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -93,13 +112,34 @@ function CoworkingSpaceDetailPage() {
           </div>
 
           <div className="flex flex-col items-stretch shrink-0 self-end gap-2">
-            <Button
-              fullRound
-              hideShadow
-              onClick={() => navigate(`/coworking-spaces/${space._id}/book`)}
-            >
+            <Button fullRound hideShadow onClick={handleBookClick}>
               Book Space
             </Button>
+
+            {isAdmin && (
+              <>
+                <Button
+                  fullRound
+                  hideShadow
+                  color="white"
+                  onClick={() =>
+                    navigate(`/coworking-spaces/${space._id}/edit`)
+                  }
+                >
+                  Edit Space
+                </Button>
+                <Button
+                  fullRound
+                  hideShadow
+                  color="white"
+                  disabled={isDeleting}
+                  onClick={handleDeleteSpace}
+                >
+                  {isDeleting ? "Deleting..." : "Delete Space"}
+                </Button>
+              </>
+            )}
+
             <Button
               fullRound
               hideShadow
@@ -110,6 +150,8 @@ function CoworkingSpaceDetailPage() {
             </Button>
           </div>
         </div>
+
+        {deleteError && <p className="text-small text-red">{deleteError}</p>}
       </section>
 
       {/* Section 2: Reservations List */}

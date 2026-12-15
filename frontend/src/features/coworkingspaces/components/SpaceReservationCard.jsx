@@ -11,7 +11,7 @@ function SpaceReservationCard({ reservation, currentUserId }) {
       : reservation.user;
 
   const isOwner = Boolean(
-    currentUserId && ownerId && currentUserId === ownerId,
+    currentUserId && ownerId && currentUserId === ownerId
   );
 
   return (
