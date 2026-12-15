@@ -16,6 +16,11 @@ http:
   auth: inherit
 
 runtime:
+  variables:
+    - name: password
+      value: password123
+    - name: email
+      value: npas@gmail.com
   scripts:
     - type: after-response
       code: |-

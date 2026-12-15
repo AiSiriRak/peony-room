@@ -1,11 +1,19 @@
 import { useNavigate, useParams } from "react-router-dom";
 
+<<<<<<< HEAD:frontend/src/pages/CoworkingSpaceDetail.jsx
 import LoadingIcon from "../assets/images/Loading.svg";
 import { Button } from "../components/Button";
 import {
   useCoworkingSpace,
   SpaceReservationCard,
 } from "../features/coworkingspaces";
+||||||| 52059f9:frontend/src/pages/CoworkingSpaceDetail.jsx
+import { Button } from "../components/Button";
+import { getCoworkingSpace } from "../features/coworkingspaces";
+=======
+import { Button } from "../../components/Button";
+import { getCoworkingSpace } from "../../features/coworkingspaces";
+>>>>>>> origin/feat/frontend/main:frontend/src/pages/coworkingspaces/CoworkingSpaceDetailPage.jsx
 
 function CoworkingSpaceDetailPage() {
   const navigate = useNavigate();
