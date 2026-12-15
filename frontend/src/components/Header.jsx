@@ -9,14 +9,15 @@ import { logout } from "../features/auth";
 function Header() {
   const navigate = useNavigate();
   const isLoggedIn = Boolean(localStorage.getItem("token"));
-  const [coSpaceId, setCoSpaceId] = useState("");
+  const [coSpaceName, setCoSpaceName] = useState("");
 
   const handleGoToSpace = (e) => {
     e.preventDefault();
-    const trimmedId = coSpaceId.trim();
-    if (trimmedId) {
-      navigate(`/coworking-spaces/${trimmedId}`);
-      setCoSpaceId("");
+    const trimmedName = coSpaceName.trim();
+    if (trimmedName) {
+      navigate(`/coworking-spaces?name=${encodeURIComponent(trimmedName)}`);
+    } else {
+      navigate("/coworking-spaces");
     }
   };
 
@@ -36,8 +37,8 @@ function Header() {
         {/* Search Box (press Enter to navigate) */}
         <form onSubmit={handleGoToSpace} className="w-full max-w-sm">
           <TextInput
-            value={coSpaceId}
-            onChange={setCoSpaceId}
+            value={coSpaceName}
+            onChange={setCoSpaceName}
             placeholder="Search Co-working Space ID"
             className="w-full"
           />
