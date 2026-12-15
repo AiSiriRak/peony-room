@@ -1,9 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
-import { Button } from "../components/Button";
-import { TextInput } from "../components/TextInput";
-import { login } from "../features/auth";
+import { Button } from "../../components/Button";
+import { TextInput } from "../../components/TextInput";
+import { login } from "../../features/auth";
 
 function LoginPage() {
   const navigate = useNavigate();

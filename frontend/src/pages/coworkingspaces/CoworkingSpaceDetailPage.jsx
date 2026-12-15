@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import { Button } from "../components/Button";
-import { getCoworkingSpace } from "../features/coworkingspaces";
+import { Button } from "../../components/Button";
+import { getCoworkingSpace } from "../../features/coworkingspaces";
 
 function CoworkingSpaceDetailPage() {
   const navigate = useNavigate();

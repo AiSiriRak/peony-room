@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { Button } from "../components/Button";
-import { TextInput } from "../components/TextInput";
-import { getMe } from "../features/auth";
-import { getLineLink } from "../features/line";
+import { Button } from "../../components/Button";
+import { TextInput } from "../../components/TextInput";
+import { getMe } from "../../features/auth";
+import { getLineLink } from "../../features/line";
 
 function HomePage() {
   const navigate = useNavigate();
