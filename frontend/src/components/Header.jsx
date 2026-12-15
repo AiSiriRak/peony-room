@@ -39,7 +39,7 @@ function Header() {
           <TextInput
             value={coSpaceName}
             onChange={setCoSpaceName}
-            placeholder="Search Co-working Space ID"
+            placeholder="Search Co-working Space"
             className="w-full"
           />
         </form>

@@ -19,7 +19,7 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/coworking-spaces" element={<CoworkingSpacePage />} />
         <Route
-          path="/coworking-spaces/:coSpaceId"
+          path="/coworking-spaces/:spaceId"
           element={<CoworkingSpaceDetailPage />}
         />
       </Route>
