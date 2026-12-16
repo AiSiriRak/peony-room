@@ -5,6 +5,7 @@ import {
     deleteReservation,
     sendInvitation,
     deleteInvitation,
+    respondToInvitation,
 } from "../api/reservationApi";
 
 export function useReservationDetail(reserveId) {
@@ -54,6 +55,12 @@ export function useReservationDetail(reserveId) {
         await fetchReservation();
     };
 
+    const respondInvitation = async (invitationId, status) => {
+        const updated = await respondToInvitation(invitationId, status);
+        await fetchReservation();
+        return updated;
+    };
+
     return {
         reservation,
         isLoading,
@@ -63,5 +70,6 @@ export function useReservationDetail(reserveId) {
         cancelReservation,
         inviteCobooker,
         removeInvitation,
+        respondInvitation,
     };
 }

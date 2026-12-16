@@ -6,6 +6,10 @@ import { formatEnglishDate, getTodayStr } from "../utils/dateUtils";
 export function ReservationSpaceCard({
   reservation,
   canManage,
+  pendingInvitation,
+  isRespondingInvite,
+  onAcceptInvite,
+  onOpenDeclineModal,
   onSaveDate,
   onOpenCancelModal,
 }) {
@@ -85,12 +89,44 @@ export function ReservationSpaceCard({
           </p>
         </div>
 
-        {/* Right: Vertical Action Buttons matching CoworkingSpaceDetailPage */}
+        {/* Right: Vertical Action Buttons */}
         {!isEditing && (
           <div className="flex flex-col items-stretch shrink-0 self-end gap-2">
+            {/* Recipient Decision Actions (when user has a pending invitation) */}
+            {pendingInvitation && (
+              <>
+                <Button
+                  fullRound
+                  hideShadow
+                  disabled={isRespondingInvite}
+                  className="whitespace-nowrap justify-center"
+                  onClick={() => onAcceptInvite(pendingInvitation._id)}
+                >
+                  {isRespondingInvite ? "Accepting..." : "Accept Invitation"}
+                </Button>
+
+                <Button
+                  fullRound
+                  hideShadow
+                  color="white"
+                  disabled={isRespondingInvite}
+                  className="whitespace-nowrap justify-center"
+                  onClick={onOpenDeclineModal}
+                >
+                  Decline Invitation
+                </Button>
+              </>
+            )}
+
+            {/* Host / Admin Actions */}
             {canManage && (
               <>
-                <Button fullRound hideShadow onClick={() => setIsEditing(true)}>
+                <Button
+                  fullRound
+                  hideShadow
+                  className="whitespace-nowrap justify-center"
+                  onClick={() => setIsEditing(true)}
+                >
                   Change Date
                 </Button>
 
@@ -98,6 +134,7 @@ export function ReservationSpaceCard({
                   fullRound
                   hideShadow
                   color="white"
+                  className="whitespace-nowrap justify-center"
                   onClick={onOpenCancelModal}
                 >
                   Cancel Reservation
@@ -109,9 +146,14 @@ export function ReservationSpaceCard({
               fullRound
               hideShadow
               color="white"
-              onClick={() => navigate("/reservations")}
+              className="whitespace-nowrap justify-center"
+              onClick={() =>
+                navigate(pendingInvitation ? "/invitations" : "/reservations")
+              }
             >
-              Back to Reservations
+              {pendingInvitation
+                ? "Back to Invitations"
+                : "Back to Reservations"}
             </Button>
           </div>
         )}
@@ -154,7 +196,7 @@ export function ReservationSpaceCard({
               fullRound
               hideShadow
               color="white"
-              className="h-10 w-full justify-center"
+              className="h-10 w-full justify-center whitespace-nowrap"
               onClick={() => {
                 setIsEditing(false);
                 setReserveDate(reservation.reserveDate);
@@ -168,7 +210,7 @@ export function ReservationSpaceCard({
               fullRound
               hideShadow
               disabled={isSaving}
-              className="h-10 w-full justify-center"
+              className="h-10 w-full justify-center whitespace-nowrap"
             >
               {isSaving ? "Saving..." : "Save Date"}
             </Button>

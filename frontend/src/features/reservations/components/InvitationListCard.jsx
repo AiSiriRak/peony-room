@@ -11,9 +11,13 @@ const STATUS_PANEL_CLASSES = {
 
 export function InvitationListCard({
   invitations = [],
+  currentUserId,
   canManage,
+  isRespondingInvite = false,
   onSendInvite,
   onRequestCancelInvite,
+  onAcceptInvite,
+  onRequestDeclineInvite,
 }) {
   const [email, setEmail] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -94,6 +98,11 @@ export function InvitationListCard({
             const panelClasses =
               STATUS_PANEL_CLASSES[normalizedStatus] || "bg-gray text-black";
 
+            const recipientId = inv.recipient?._id || inv.recipient;
+            const isRecipient =
+              Boolean(currentUserId) && recipientId === currentUserId;
+            const isPending = normalizedStatus === "pending";
+
             return (
               <div
                 key={inv._id}
@@ -119,26 +128,59 @@ export function InvitationListCard({
                     </span>
                   </div>
 
-                  {canManage && inv.status === "pending" && (
-                    <Button
-                      type="button"
-                      fullRound
-                      hideShadow
-                      color="white"
-                      className="self-start sm:self-center shrink-0"
-                      onClick={() =>
-                        onRequestCancelInvite({
-                          label:
-                            inv.recipient?.name ||
-                            inv.recipient?.email ||
-                            "recipient",
-                          invitationId: inv._id,
-                          type: "pending",
-                        })
-                      }
-                    >
-                      Cancel
-                    </Button>
+                  {/* Action Buttons */}
+                  {isPending && (isRecipient || canManage) && (
+                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-center shrink-0">
+                      {/* Recipient Decision Buttons */}
+                      {isRecipient && (
+                        <>
+                          <Button
+                            type="button"
+                            fullRound
+                            hideShadow
+                            disabled={isRespondingInvite}
+                            className="whitespace-nowrap px-5"
+                            onClick={() => onAcceptInvite?.(inv._id)}
+                          >
+                            {isRespondingInvite ? "Accepting..." : "Accept"}
+                          </Button>
+                          <Button
+                            type="button"
+                            fullRound
+                            hideShadow
+                            color="white"
+                            disabled={isRespondingInvite}
+                            className="whitespace-nowrap px-5"
+                            onClick={() => onRequestDeclineInvite?.(inv)}
+                          >
+                            Decline
+                          </Button>
+                        </>
+                      )}
+
+                      {/* Host / Admin Cancel Invite Button */}
+                      {canManage && !isRecipient && (
+                        <Button
+                          type="button"
+                          fullRound
+                          hideShadow
+                          color="white"
+                          className="whitespace-nowrap"
+                          onClick={() =>
+                            onRequestCancelInvite({
+                              label:
+                                inv.recipient?.name ||
+                                inv.recipient?.email ||
+                                "recipient",
+                              invitationId: inv._id,
+                              type: "pending",
+                            })
+                          }
+                        >
+                          Cancel
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
