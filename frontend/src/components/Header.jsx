@@ -11,14 +11,15 @@ import SearchIcon from "../assets/images/Search.svg";
 function Header({ isSidebarOpen, onToggleSidebar }) {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
-  const [coSpaceId, setCoSpaceId] = useState("");
+  const [spaceName, setSpaceName] = useState("");
 
   const handleGoToSpace = (e) => {
     e.preventDefault();
-    const trimmedId = coSpaceId.trim();
-    if (trimmedId) {
-      navigate(`/coworking-spaces/${trimmedId}`);
-      setCoSpaceId("");
+    const trimmedName = spaceName.trim();
+    if (trimmedName) {
+      navigate(`/coworking-spaces?name=${encodeURIComponent(trimmedName)}`);
+    } else {
+      navigate("/coworking-spaces");
     }
   };
 
@@ -53,10 +54,10 @@ function Header({ isSidebarOpen, onToggleSidebar }) {
           className="w-full sm:max-w-sm flex items-center gap-2"
         >
           <TextInput
-            value={coSpaceId}
-            onChange={setCoSpaceId}
-            placeholder="Search Co-working Space ID"
-            className="w-full h-10"
+            value={spaceName}
+            onChange={setSpaceName}
+            placeholder="Search Co-working Space"
+            className="w-full"
           />
           <button
             type="submit"

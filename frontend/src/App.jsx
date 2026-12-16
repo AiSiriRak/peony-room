@@ -40,17 +40,17 @@ function App() {
           element={<CoworkingSpaceFormPage />}
         />
         <Route
-          path="/coworking-spaces/:coSpaceId"
+          path="/coworking-spaces/:spaceId"
           element={<CoworkingSpaceDetailPage />}
         />
         <Route
-          path="/coworking-spaces/:coSpaceId/edit"
+          path="/coworking-spaces/:spaceId/edit"
           element={<CoworkingSpaceFormPage />}
         />
 
         {/* Nested Booking Route for a Co-working Space */}
         <Route
-          path="/coworking-spaces/:coSpaceId/book"
+          path="/coworking-spaces/:spaceId/book"
           element={<ReservationCreatePage />}
         />
 
