@@ -18,19 +18,29 @@ exports.getCoworkingSpaces = async (req, res, next) => {
 
         // Remove unrelated field
         removeFields.forEach((param) => delete reqQuery[param]);
-        console.log(reqQuery);
 
         // Create query string
         let queryStr = JSON.stringify(reqQuery);
 
-        // Add $ in front of query operator (gt, gte, lt, lte)
-        queryStr = queryStr.replace(
-            /\b(gt|gte|lt|lte)\b/g,
-            (match) => `$${match}`,
-        );
+        // Prevent users from injecting raw MongoDB operators like ?field[$ne]=x
+        queryStr = queryStr.replace(/\$/g, '');
+        queryStr = queryStr.replace(/\b(gt|gte|lt|lte|in)\b/g, (match) => `$${match}`);
+
+        // Parse standard comparison operators
+        const filter = JSON.parse(queryStr);
+
+        if (typeof filter.name === 'string') {
+            const trimmedName = filter.name.trim();
+            if (trimmedName) {
+                const escapedName = trimmedName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                filter.name = { $regex: escapedName, $options: 'i' };
+            } else {
+                delete filter.name;
+            }
+        }
 
         // Finding resource
-        query = CoworkingSpace.find(JSON.parse(queryStr));
+        query = CoworkingSpace.find(filter);
 
         // Select Fields
         if (req.query.select) {
@@ -47,19 +57,29 @@ exports.getCoworkingSpaces = async (req, res, next) => {
         }
 
         // Pagination
-        const page = parseInt(req.query.page, 10) || 1;
-        const limit = parseInt(req.query.limit, 10) || 25;
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 25));
+
         const startIndex = (page - 1) * limit;
         const endIndex = page * limit;
-        const total = await CoworkingSpace.countDocuments(JSON.parse(queryStr));
 
         query = query.skip(startIndex).limit(limit);
 
         // Executing query
-        const coworkingspaces = await query;
+        const [total, coworkingspaces] = await Promise.all([
+            CoworkingSpace.countDocuments(filter),
+            query,
+        ]);
 
         // Pagination info for response
-        const pagination = {};
+        // Pagination info for response
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        const pagination = {
+            currentPage: page,
+            totalPages,
+            totalItems: total,
+            limit,
+        };
 
         if (endIndex < total) {
             pagination.next = {
