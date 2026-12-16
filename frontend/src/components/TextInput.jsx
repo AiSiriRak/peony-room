@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import hideIcon from "../assets/images/hide.svg";
-import showIcon from "../assets/images/show.svg";
+import hideIcon from "../assets/images/Hide.svg";
+import showIcon from "../assets/images/Show.svg";
 
 export function TextInput({
   value,

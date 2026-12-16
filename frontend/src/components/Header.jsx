@@ -5,7 +5,10 @@ import { Button } from "./Button";
 import { TextInput } from "./TextInput";
 import { useAuth } from "../features/auth";
 
-function Header() {
+import MenuIcon from "../assets/images/Menu.svg";
+import SearchIcon from "../assets/images/Search.svg";
+
+function Header({ isSidebarOpen, onToggleSidebar }) {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const [coSpaceId, setCoSpaceId] = useState("");
@@ -26,50 +29,88 @@ function Header() {
 
   return (
     <header className="w-full bg-white border-b border-dark-gray sticky top-0 z-50">
-      <div className="w-full mx-auto px-8 h-18 flex items-center justify-between gap-4">
-        {/* Left: Logo (Home link only) */}
-        <Link to="/" className="text-h2 font-bold text-dark-pink shrink-0">
-          Peony Room
-        </Link>
+      <div className="w-full mx-auto px-4 sm:px-8 py-3 sm:py-0 sm:h-18 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+        {/* Left: Sidebar Toggle + Logo */}
+        <div className="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            aria-label="Toggle sidebar"
+            aria-expanded={isSidebarOpen}
+            className="shrink-0 w-10 h-10 rounded-full border border-2 border-black bg-white hover:bg-light-pink transition cursor-pointer flex items-center justify-center"
+          >
+            <img src={MenuIcon} alt="Menu" className="w-5 h-5 object-contain" />
+          </button>
 
-        {/* Center: Search Box (press Enter to navigate) */}
-        <form onSubmit={handleGoToSpace} className="w-full max-w-sm">
+          <Link to="/" className="text-h2 font-bold text-dark-pink shrink-0">
+            Peony Room
+          </Link>
+        </div>
+
+        {/* Center: Search Box */}
+        <form
+          onSubmit={handleGoToSpace}
+          className="w-full sm:max-w-sm flex items-center gap-2"
+        >
           <TextInput
             value={coSpaceId}
             onChange={setCoSpaceId}
             placeholder="Search Co-working Space ID"
-            className="w-full"
+            className="w-full h-10"
           />
+          <button
+            type="submit"
+            aria-label="Search co-working space"
+            className="shrink-0 p-2.5 rounded-full bg-dark-pink hover:opacity-90 transition cursor-pointer flex items-center justify-center"
+          >
+            <img
+              src={SearchIcon}
+              alt="Search"
+              className="w-5 h-5 object-contain brightness-0 invert"
+            />
+          </button>
         </form>
 
         {/* Right: Auth Actions */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="w-full sm:w-auto shrink-0">
           {isLoading ? null : isAuthenticated ? (
-            <>
+            <div className="w-full sm:w-auto flex items-center justify-center sm:justify-end gap-3">
               <Link
                 to="/"
-                className="hidden sm:inline-block text-small font-semibold text-dark-pink hover:underline px-2"
+                className="text-small font-semibold text-dark-pink hover:underline px-2 truncate max-w-[140px]"
               >
                 {user?.name}
               </Link>
-              <Button fullRound hideShadow color="white" onClick={handleLogout}>
-                Logout
-              </Button>
-            </>
-          ) : (
-            <>
               <Button
                 fullRound
                 hideShadow
                 color="white"
+                className="w-full sm:w-auto justify-center"
+                onClick={handleLogout}
+              >
+                Logout
+              </Button>
+            </div>
+          ) : (
+            <div className="w-full sm:w-auto grid grid-cols-2 gap-3">
+              <Button
+                fullRound
+                hideShadow
+                color="white"
+                className="w-full justify-center"
                 onClick={() => navigate("/register")}
               >
                 Register
               </Button>
-              <Button fullRound hideShadow onClick={() => navigate("/login")}>
+              <Button
+                fullRound
+                hideShadow
+                className="w-full justify-center"
+                onClick={() => navigate("/login")}
+              >
                 Login
               </Button>
-            </>
+            </div>
           )}
         </div>
       </div>

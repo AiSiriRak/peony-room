@@ -49,26 +49,38 @@ function HomePage() {
       <div className="w-full min-h-[calc(100dvh-8rem)] flex items-center justify-center px-6 py-8">
         <div className="w-full max-w-xl bg-white rounded-card border border-dark-pink p-8 flex flex-col items-center text-center gap-5">
           <h1 className="text-h1 font-bold text-dark-pink">Peony Room</h1>
-          <p className="text-body text-black/80">
-            Sign in to view your personal profile, manage reservations, and link
-            your LINE account.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
-            <Button fullRound hideShadow onClick={() => navigate("/login")}>
-              Login
-            </Button>
+          <div className="w-full border-t border-dark-gray pt-5 flex flex-col gap-4">
+            <p className="max-w-md mx-auto text-body text-black/80 text-center">
+              Sign in to view your personal profile, manage reservations, and
+              link your LINE account.
+            </p>
+
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Button
+                fullRound
+                hideShadow
+                className="w-full justify-center"
+                onClick={() => navigate("/login")}
+              >
+                Login
+              </Button>
+              <Button
+                fullRound
+                hideShadow
+                color="white"
+                className="w-full justify-center"
+                onClick={() => navigate("/register")}
+              >
+                Register
+              </Button>
+            </div>
+          </div>
+          <div className="w-full border-t border-dark-gray pt-5">
             <Button
               fullRound
               hideShadow
-              color="white"
-              onClick={() => navigate("/register")}
-            >
-              Register
-            </Button>
-            <Button
-              fullRound
-              hideShadow
-              color="white"
+              color="black"
+              className="w-full justify-center"
               onClick={() => navigate("/coworking-spaces")}
             >
               Browse Spaces
@@ -161,10 +173,11 @@ function HomePage() {
         {lineError && <p className="text-small text-red">{lineError}</p>}
 
         {/* Quick Navigation */}
-        <div className="border-t border-dark-gray pt-5 flex flex-wrap gap-3 justify-center">
+        <div className="border-t border-dark-gray pt-5 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Button
             fullRound
             hideShadow
+            className="w-full justify-center"
             onClick={() => navigate("/coworking-spaces")}
           >
             Browse Co-working Spaces
@@ -173,6 +186,7 @@ function HomePage() {
             fullRound
             hideShadow
             color="white"
+            className="w-full justify-center"
             onClick={() => navigate("/reservations")}
           >
             My Reservations
