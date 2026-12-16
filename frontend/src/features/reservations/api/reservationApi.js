@@ -31,6 +31,17 @@ export const deleteReservation = async (reservationId) => {
     return response.data.data;
 };
 
+// Used on ReservationDetailPage to create an invitation into the reservation
+export const sendInvitation = async (reservationId, email) => {
+    const response = await api.post(
+        `/reservations/${reservationId}/invitations`,
+        {
+            email,
+        }
+    );
+    return response.data.data;
+};
+
 // Used on ReservationDetailPage to remove a co-booker or cancel a pending invite
 export const deleteInvitation = async (invitationId) => {
     const response = await api.delete(`/invitations/${invitationId}`);

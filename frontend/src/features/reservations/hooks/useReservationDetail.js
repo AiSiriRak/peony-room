@@ -3,6 +3,7 @@ import {
     getReservation,
     updateReservation,
     deleteReservation,
+    sendInvitation,
     deleteInvitation,
 } from "../api/reservationApi";
 
@@ -33,7 +34,7 @@ export function useReservationDetail(reserveId) {
 
     const editReservation = async (reserveData) => {
         const updated = await updateReservation(reserveId, reserveData);
-        await fetchReservation(); // Re-fetch so populated space, user, cobooker, and invitations stay intact
+        await fetchReservation();
         return updated;
     };
 
@@ -42,9 +43,15 @@ export function useReservationDetail(reserveId) {
         setReservation(null);
     };
 
+    const inviteCobooker = async (email) => {
+        const created = await sendInvitation(reserveId, email);
+        await fetchReservation();
+        return created;
+    };
+
     const removeInvitation = async (invitationId) => {
         await deleteInvitation(invitationId);
-        await fetchReservation(); // Refresh cobooker & invitations lists
+        await fetchReservation();
     };
 
     return {
@@ -54,6 +61,7 @@ export function useReservationDetail(reserveId) {
         refetch: fetchReservation,
         editReservation,
         cancelReservation,
+        inviteCobooker,
         removeInvitation,
     };
 }

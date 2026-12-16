@@ -16,6 +16,19 @@
   --color-gray: #f4f4f4;
   --color-dark-gray: #c3c3c3;
 
+  /* Invitation Status Colors */
+  --color-status-accepted-bg: #dcfce7;
+  --color-status-accepted-text: #166534;
+  --color-status-accepted-border: #86efac;
+
+  --color-status-pending-bg: #fef3c7;
+  --color-status-pending-text: #92400e;
+  --color-status-pending-border: #fcd34d;
+
+  --color-status-declined-bg: #fee2e2;
+  --color-status-declined-text: #991b1b;
+  --color-status-declined-border: #fca5a5;
+
   /* Typography */
   --font-primary: "Kanit", sans-serif;
 
@@ -60,6 +73,19 @@
   --color-gray: var(--color-gray);
   --color-dark-gray: var(--color-dark-gray);
 
+  /* Invitation Status Colors */
+  --color-status-accepted-bg: var(--color-status-accepted-bg);
+  --color-status-accepted-text: var(--color-status-accepted-text);
+  --color-status-accepted-border: var(--color-status-accepted-border);
+
+  --color-status-pending-bg: var(--color-status-pending-bg);
+  --color-status-pending-text: var(--color-status-pending-text);
+  --color-status-pending-border: var(--color-status-pending-border);
+
+  --color-status-declined-bg: var(--color-status-declined-bg);
+  --color-status-declined-text: var(--color-status-declined-text);
+  --color-status-declined-border: var(--color-status-declined-border);
+
   /* Typography */
   --font-primary: var(--font-primary);
 
@@ -79,11 +105,4 @@
   /* Shadow */
   --shadow-card: var(--shadow-card);
   --shadow-button: var(--shadow-button);
-}
-
-/* Global Styles */
-body {
-  font-family: var(--font-primary);
-  background-color: var(--color-light-pink);
-  color: var(--color-black);
 }
