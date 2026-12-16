@@ -73,7 +73,7 @@ function CoworkingSpaceDetailPage() {
   const reservations = space.reservations || [];
 
   return (
-    <div className="w-full px-6 py-8 flex flex-col gap-8">
+    <div className="w-full px-16 py-12 flex flex-col gap-8">
       {/* Section 1: Co-working Space Detail Card */}
       <section className="w-full bg-white rounded-card border border-dark-pink p-6 sm:p-8 flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">

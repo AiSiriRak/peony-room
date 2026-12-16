@@ -35,7 +35,7 @@ export function ConfirmModal({
       }}
     >
       <div
-        className="w-full max-w-md bg-white rounded-card border border-dark-pink p-6 sm:p-8 flex flex-col gap-5 shadow-lg"
+        className="w-full max-w-lg bg-white rounded-card border border-dark-pink p-6 sm:p-8 flex flex-col gap-5 shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex flex-col gap-2 text-center">
@@ -55,7 +55,7 @@ export function ConfirmModal({
             color="white"
             disabled={isLoading}
             onClick={onClose}
-            className="w-full justify-center"
+            className="w-full justify-center whitespace-nowrap px-4"
           >
             {cancelLabel}
           </Button>
@@ -65,9 +65,9 @@ export function ConfirmModal({
             hideShadow
             disabled={isLoading}
             onClick={onConfirm}
-            className="w-full justify-center"
+            className="w-full justify-center whitespace-nowrap px-4"
           >
-            {isLoading ? "Deleting..." : confirmLabel}
+            {isLoading ? "Processing..." : confirmLabel}
           </Button>
         </div>
       </div>
