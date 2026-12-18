@@ -10,7 +10,38 @@ export function useReservations() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const fetchReservations = useCallback(async () => {
+    useEffect(() => {
+        let isMounted = true;
+
+        const loadReservations = async () => {
+            try {
+                const data = await getReservations();
+                if (isMounted) {
+                    setReservations(Array.isArray(data) ? data : []);
+                    setError(null);
+                }
+            } catch (err) {
+                if (isMounted) {
+                    setError(
+                        err.response?.data?.message ||
+                            "Failed to load reservations"
+                    );
+                }
+            } finally {
+                if (isMounted) {
+                    setIsLoading(false);
+                }
+            }
+        };
+
+        loadReservations();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    const refetch = useCallback(async () => {
         try {
             setIsLoading(true);
             setError(null);
@@ -24,10 +55,6 @@ export function useReservations() {
             setIsLoading(false);
         }
     }, []);
-
-    useEffect(() => {
-        fetchReservations();
-    }, [fetchReservations]);
 
     const addReservation = async (coSpaceId, reserveData) => {
         const created = await createReservation(coSpaceId, reserveData);
@@ -44,7 +71,7 @@ export function useReservations() {
         reservations,
         isLoading,
         error,
-        refetch: fetchReservations,
+        refetch,
         addReservation,
         removeReservation,
     };

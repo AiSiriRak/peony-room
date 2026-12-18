@@ -13,20 +13,25 @@ function Sidebar({ isOpen, onClose }) {
       } w-full md:w-60 bg-white border-b md:border-b-0 md:border-r border-dark-gray md:sticky md:top-18 md:h-[calc(100dvh-4.5rem)] shrink-0`}
     >
       <nav className="p-4 flex flex-row md:flex-col gap-2">
-        <NavLink to="/" end className={navLinkClass}>
+        <NavLink to="/" end className={navLinkClass} onClick={onClose}>
           Home
         </NavLink>
-        <NavLink to="/coworking-spaces" className={navLinkClass}>
+        <NavLink
+          to="/coworking-spaces"
+          className={navLinkClass}
+          onClick={onClose}
+        >
           Co-working Spaces
         </NavLink>
-        <NavLink to="/reservations" end className={navLinkClass}>
+        <NavLink to="/reservations" className={navLinkClass} onClick={onClose}>
           Reservations
         </NavLink>
-        <NavLink to="/invitations" end className={navLinkClass}>
+        <NavLink to="/invitations" className={navLinkClass} onClick={onClose}>
           Invitations
         </NavLink>
       </nav>
     </aside>
   );
 }
+
 export default Sidebar;

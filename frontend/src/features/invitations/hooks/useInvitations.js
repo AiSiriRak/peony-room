@@ -6,7 +6,38 @@ export function useInvitations() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const fetchInvitations = useCallback(async () => {
+    useEffect(() => {
+        let isMounted = true;
+
+        const loadInvitations = async () => {
+            try {
+                const data = await getMyInvitations();
+                if (isMounted) {
+                    setInvitations(data);
+                    setError(null);
+                }
+            } catch (err) {
+                if (isMounted) {
+                    setError(
+                        err.response?.data?.message ||
+                            "Failed to load invitations."
+                    );
+                }
+            } finally {
+                if (isMounted) {
+                    setIsLoading(false);
+                }
+            }
+        };
+
+        loadInvitations();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    const refetch = useCallback(async () => {
         try {
             setIsLoading(true);
             setError(null);
@@ -21,14 +52,10 @@ export function useInvitations() {
         }
     }, []);
 
-    useEffect(() => {
-        fetchInvitations();
-    }, [fetchInvitations]);
-
     return {
         invitations,
         isLoading,
         error,
-        refetch: fetchInvitations,
+        refetch,
     };
 }

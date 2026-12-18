@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+
 import {
     getReservation,
     updateReservation,
@@ -13,7 +14,40 @@ export function useReservationDetail(reserveId) {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const fetchReservation = useCallback(async () => {
+    useEffect(() => {
+        if (!reserveId) return;
+
+        let isMounted = true;
+
+        const loadReservation = async () => {
+            try {
+                const data = await getReservation(reserveId);
+                if (isMounted) {
+                    setReservation(data);
+                    setError(null);
+                }
+            } catch (err) {
+                if (isMounted) {
+                    setError(
+                        err.response?.data?.message ||
+                            "Failed to load reservation"
+                    );
+                }
+            } finally {
+                if (isMounted) {
+                    setIsLoading(false);
+                }
+            }
+        };
+
+        loadReservation();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [reserveId]);
+
+    const refetch = useCallback(async () => {
         if (!reserveId) return;
         try {
             setIsLoading(true);
@@ -29,13 +63,9 @@ export function useReservationDetail(reserveId) {
         }
     }, [reserveId]);
 
-    useEffect(() => {
-        fetchReservation();
-    }, [fetchReservation]);
-
     const editReservation = async (reserveData) => {
         const updated = await updateReservation(reserveId, reserveData);
-        await fetchReservation();
+        await refetch();
         return updated;
     };
 
@@ -46,18 +76,18 @@ export function useReservationDetail(reserveId) {
 
     const inviteCobooker = async (email) => {
         const created = await sendInvitation(reserveId, email);
-        await fetchReservation();
+        await refetch();
         return created;
     };
 
     const removeInvitation = async (invitationId) => {
         await deleteInvitation(invitationId);
-        await fetchReservation();
+        await refetch();
     };
 
     const respondInvitation = async (invitationId, status) => {
         const updated = await respondToInvitation(invitationId, status);
-        await fetchReservation();
+        await refetch();
         return updated;
     };
 
@@ -65,7 +95,7 @@ export function useReservationDetail(reserveId) {
         reservation,
         isLoading,
         error,
-        refetch: fetchReservation,
+        refetch,
         editReservation,
         cancelReservation,
         inviteCobooker,

@@ -1,26 +1,60 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "../../components/Button";
 import { useAuth } from "../../features/auth";
-import { createLinkCode } from "../../features/line";
+import { createLinkCode, getAddLineLink } from "../../features/line";
 
 function HomePage() {
   const navigate = useNavigate();
   const { user, isLoading, logout } = useAuth();
 
+  const [addFriendUrl, setAddFriendUrl] = useState("");
+  const [qrCodeImage, setQrCodeImage] = useState("");
   const [lineCode, setLineCode] = useState("");
+  const [copiedCode, setCopiedCode] = useState(false);
   const [lineError, setLineError] = useState("");
   const [isGeneratingLine, setIsGeneratingLine] = useState(false);
 
   const isLineLinked = Boolean(user?.lineUserId);
 
+  useEffect(() => {
+    if (!user || isLineLinked) return;
+
+    let isMounted = true;
+    const fetchAddFriendLink = async () => {
+      try {
+        const response = await getAddLineLink();
+        if (!isMounted) return;
+
+        const url = response?.link || "";
+        setAddFriendUrl(url);
+
+        if (url) {
+          setQrCodeImage(
+            `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
+              url
+            )}`
+          );
+        }
+      } catch (err) {
+        console.error("Failed to fetch LINE add-friend link:", err);
+      }
+    };
+
+    fetchAddFriendLink();
+    return () => {
+      isMounted = false;
+    };
+  }, [user, isLineLinked]);
+
   const handleCreateLinkCode = async () => {
     try {
       setLineError("");
+      setCopiedCode(false);
       setIsGeneratingLine(true);
       const response = await createLinkCode();
-      setLineCode(response.code);
+      setLineCode(response.code || response.data?.code || "");
     } catch (error) {
       setLineError(
         error?.response?.data?.message || "Failed to generate LINE link code."
@@ -30,6 +64,18 @@ function HomePage() {
     }
   };
 
+  const handleCopyCode = async () => {
+    if (!lineCode) return;
+    try {
+      await navigator.clipboard.writeText(`link ${lineCode}`);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
+    } catch {
+      setLineError(
+        "Could not copy automatically. Please copy the command manually."
+      );
+    }
+  };
   const handleLogout = async () => {
     await logout();
     navigate("/login");
@@ -134,62 +180,160 @@ function HomePage() {
         </div>
 
         {/* LINE Account Integration */}
-        <div className="border-t border-dark-gray pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-h3 font-semibold text-black">
-              LINE Notifications
-            </h2>
-            <p className="text-small text-black/70">
-              {isLineLinked
-                ? "Your LINE account is connected for reservation updates."
-                : "Generate a one-time code to link your LINE account."}
-            </p>
+        <div className="border-t border-dark-gray pt-5 flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-h3 font-semibold text-black">
+                LINE Notifications
+              </h2>
+              <p className="text-small text-black/70">
+                {isLineLinked
+                  ? "Your LINE account is connected for reservation and invitation alerts."
+                  : "Connect your LINE account in two quick steps to receive instant updates."}
+              </p>
+            </div>
+
+            {isLineLinked && (
+              <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-small font-semibold bg-light-pink text-dark-pink border border-dark-pink self-start sm:self-center shrink-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-dark-pink" />
+                LINE Linked
+              </span>
+            )}
           </div>
 
-          {isLineLinked ? (
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-small font-semibold bg-light-pink text-dark-pink border border-dark-pink self-start sm:self-center">
-              <span className="w-2.5 h-2.5 rounded-full bg-dark-pink" />
-              LINE Linked
-            </span>
-          ) : (
-            <div className="flex items-center gap-3">
-              {lineCode && (
-                <span className="text-h3 font-bold text-dark-pink tracking-wider bg-light-pink border border-primary-pink px-4 py-1.5 rounded-button">
-                  {lineCode}
-                </span>
-              )}
-              <Button
-                fullRound
-                hideShadow
-                disabled={isGeneratingLine}
-                onClick={handleCreateLinkCode}
-              >
-                {isGeneratingLine ? "Generating..." : "Get LINE Code"}
-              </Button>
+          {/* 2-Step Onboarding Box when Unlinked */}
+          {!isLineLinked && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Step 1: Add Official Account as Friend */}
+              <div className="rounded-card border border-dark-pink/40 bg-light-pink/40 p-4 flex flex-col justify-between gap-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs font-bold uppercase tracking-wide text-dark-pink">
+                      Step 1
+                    </span>
+                    <h3 className="text-body font-semibold text-black">
+                      Add Peony Room on LINE
+                    </h3>
+                    <p className="text-small text-black/70">
+                      Scan the QR code on desktop or tap the button on mobile to
+                      add our LINE Official Account.
+                    </p>
+                  </div>
+
+                  {qrCodeImage && (
+                    <img
+                      src={qrCodeImage}
+                      alt="Peony Room LINE QR Code"
+                      className="w-24 h-24 rounded-button border border-dark-pink bg-white p-1 shrink-0 object-contain"
+                    />
+                  )}
+                </div>
+
+                {addFriendUrl && (
+                  <a
+                    href={addFriendUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full"
+                  >
+                    <Button
+                      type="button"
+                      fullRound
+                      hideShadow
+                      color="white"
+                      className="w-full justify-center whitespace-nowrap"
+                    >
+                      Open LINE Official Account
+                    </Button>
+                  </a>
+                )}
+              </div>
+
+              {/* Step 2: Generate & Copy One-Time Link Code */}
+              <div className="rounded-card border border-dark-pink/40 bg-light-pink/40 p-4 flex flex-col justify-between gap-3">
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-bold uppercase tracking-wide text-dark-pink">
+                    Step 2
+                  </span>
+                  <h3 className="text-body font-semibold text-black">
+                    Send Link Command in Chat
+                  </h3>
+                  <p className="text-small text-black/70">
+                    Generate your code, then reply in the LINE chat with{" "}
+                    <span className="font-semibold text-dark-pink">
+                      link {"<code>"}
+                    </span>{" "}
+                    (e.g.,{" "}
+                    <span className="font-mono text-black">link 123456</span>).
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  {lineCode && (
+                    <button
+                      type="button"
+                      onClick={handleCopyCode}
+                      title="Click to copy command"
+                      className="w-full flex items-center justify-between px-4 py-2 rounded-button bg-white border border-dark-pink hover:bg-light-pink transition cursor-pointer"
+                    >
+                      <span className="text-h3 font-bold text-dark-pink tracking-wide">
+                        link {lineCode}
+                      </span>
+                      <span className="text-xs font-semibold text-dark-pink shrink-0 ml-2">
+                        {copiedCode ? "Copied!" : "Click to Copy"}
+                      </span>
+                    </button>
+                  )}
+
+                  <Button
+                    type="button"
+                    fullRound
+                    hideShadow
+                    disabled={isGeneratingLine}
+                    className="w-full justify-center whitespace-nowrap"
+                    onClick={handleCreateLinkCode}
+                  >
+                    {isGeneratingLine
+                      ? "Generating..."
+                      : lineCode
+                        ? "Generate New Code"
+                        : "Generate Link Code"}
+                  </Button>
+                </div>
+              </div>
             </div>
           )}
+
+          {lineError && <p className="text-small text-red">{lineError}</p>}
         </div>
 
-        {lineError && <p className="text-small text-red">{lineError}</p>}
-
         {/* Quick Navigation */}
-        <div className="border-t border-dark-gray pt-5 w-full grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="border-t border-dark-gray pt-5 w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Button
             fullRound
             hideShadow
-            className="w-full justify-center"
+            className="w-full justify-center whitespace-nowrap"
             onClick={() => navigate("/coworking-spaces")}
           >
-            Browse Co-working Spaces
+            Browse Spaces
           </Button>
           <Button
             fullRound
             hideShadow
             color="white"
-            className="w-full justify-center"
+            className="w-full justify-center whitespace-nowrap"
             onClick={() => navigate("/reservations")}
           >
             My Reservations
+          </Button>
+          <Button
+            fullRound
+            hideShadow
+            color="white"
+            className="w-full justify-center whitespace-nowrap"
+            onClick={() => navigate("/invitations")}
+          >
+            My Invitations
           </Button>
         </div>
       </section>

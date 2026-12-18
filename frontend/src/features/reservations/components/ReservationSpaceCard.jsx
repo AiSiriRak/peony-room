@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../../components/Button";
 import { formatEnglishDate, getTodayStr } from "../utils/dateUtils";
@@ -19,11 +19,11 @@ export function ReservationSpaceCard({
   const [isSaving, setIsSaving] = useState(false);
   const [editError, setEditError] = useState("");
 
-  useEffect(() => {
-    if (reservation?.reserveDate) {
-      setReserveDate(reservation.reserveDate);
-    }
-  }, [reservation]);
+  const handleOpenEdit = () => {
+    setReserveDate(reservation.reserveDate || "");
+    setEditError("");
+    setIsEditing(true);
+  };
 
   const handleUpdateDate = async (e) => {
     e.preventDefault();
@@ -125,7 +125,7 @@ export function ReservationSpaceCard({
                   fullRound
                   hideShadow
                   className="whitespace-nowrap justify-center"
-                  onClick={() => setIsEditing(true)}
+                  onClick={handleOpenEdit}
                 >
                   Change Date
                 </Button>
@@ -199,7 +199,7 @@ export function ReservationSpaceCard({
               className="h-10 w-full justify-center whitespace-nowrap"
               onClick={() => {
                 setIsEditing(false);
-                setReserveDate(reservation.reserveDate);
+                setReserveDate(reservation.reserveDate || "");
                 setEditError("");
               }}
             >
