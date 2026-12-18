@@ -67,12 +67,14 @@ function ReservationDetailPage() {
   }
 
   const currentUserId = user?._id || user?.id;
-  const isOwner = (reservation.user?._id || reservation.user) === currentUserId;
+  const isOwner =
+    Boolean(currentUserId) &&
+    String(reservation.user?._id || reservation.user) === String(currentUserId);
   const canManage = isOwner || user?.role === "admin";
 
   const pendingInvitation = reservation.invitations?.find(
     (inv) =>
-      (inv.recipient?._id || inv.recipient) === currentUserId &&
+      String(inv.recipient?._id || inv.recipient) === String(currentUserId) &&
       inv.status?.toLowerCase() === "pending"
   );
 

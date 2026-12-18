@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import LoadingIcon from "../../assets/images/Loading.svg";
 import { Button } from "../../components/Button";
+import { useAuth } from "../../features/auth";
 import { useInvitations, InvitationCard } from "../../features/invitations";
 
 const FILTER_TABS = [
@@ -14,11 +15,35 @@ const FILTER_TABS = [
 
 function InvitationsPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { invitations, isLoading, error } = useInvitations();
+
+  const isAdmin = user?.role === "admin";
+  const [adminScope, setAdminScope] = useState("mine"); // "mine" | "all"
   const [activeFilter, setActiveFilter] = useState("all");
 
+  // 1. Scope invitations first (admins can toggle between their own and system-wide)
+  const scopedInvitations = useMemo(() => {
+    if (!isAdmin || adminScope === "all") return invitations;
+
+    const currentUserId = user?._id || user?.id;
+    const currentEmail = user?.email?.toLowerCase();
+
+    return invitations.filter((inv) => {
+      const recipientId =
+        inv.recipient?._id || inv.recipient || inv.user?._id || inv.user;
+      const inviteEmail = (inv.email || inv.recipient?.email)?.toLowerCase();
+
+      return (
+        (currentUserId && String(recipientId) === String(currentUserId)) ||
+        (currentEmail && inviteEmail === currentEmail)
+      );
+    });
+  }, [invitations, isAdmin, adminScope, user]);
+
+  // 2. Calculate status tab counts within the active scope
   const counts = useMemo(() => {
-    return invitations.reduce(
+    return scopedInvitations.reduce(
       (acc, inv) => {
         const status = inv.status?.toLowerCase();
         acc.all += 1;
@@ -29,14 +54,15 @@ function InvitationsPage() {
       },
       { all: 0, pending: 0, accepted: 0, declined: 0 }
     );
-  }, [invitations]);
+  }, [scopedInvitations]);
 
+  // 3. Apply status filter
   const filteredInvitations = useMemo(() => {
-    if (activeFilter === "all") return invitations;
-    return invitations.filter(
+    if (activeFilter === "all") return scopedInvitations;
+    return scopedInvitations.filter(
       (inv) => inv.status?.toLowerCase() === activeFilter
     );
-  }, [invitations, activeFilter]);
+  }, [scopedInvitations, activeFilter]);
 
   if (isLoading) {
     return (
@@ -57,30 +83,71 @@ function InvitationsPage() {
     );
   }
 
+  const pageTitle =
+    isAdmin && adminScope === "all"
+      ? `All Invitations (${scopedInvitations.length})`
+      : `My Invitations (${scopedInvitations.length})`;
+
   return (
     <div className="w-full px-6 py-8 flex flex-col gap-6">
       {/* Page Header & Filter Tabs */}
       <section className="w-full bg-white rounded-card border border-dark-pink p-6 sm:p-8 flex flex-col gap-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-h2 text-dark-pink font-bold">
-              My Invitations ({invitations.length})
-            </h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-h2 text-dark-pink font-bold">{pageTitle}</h1>
+              {isAdmin && (
+                <span className="px-3 py-0.5 rounded-full text-xs font-semibold uppercase bg-light-pink text-dark-pink border border-primary-pink">
+                  Admin View
+                </span>
+              )}
+            </div>
             <p className="text-body text-black/70 mt-1">
-              Open a pending or accepted invitation to view reservation details
-              and respond.
+              {isAdmin && adminScope === "all"
+                ? "Viewing all invitations across all reservations in the system."
+                : "Open a pending or accepted invitation to view reservation details and respond."}
             </p>
           </div>
 
-          <Button
-            fullRound
-            hideShadow
-            color="white"
-            className="self-start sm:self-center whitespace-nowrap"
-            onClick={() => navigate("/reservations")}
-          >
-            My Reservations
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 self-start">
+            {/* Admin Scope Switcher */}
+            {isAdmin && (
+              <div className="inline-flex rounded-full border border-dark-pink bg-light-pink/40 p-1">
+                <button
+                  type="button"
+                  onClick={() => setAdminScope("mine")}
+                  className={`px-3.5 py-1 rounded-full text-small font-semibold transition cursor-pointer ${
+                    adminScope === "mine"
+                      ? "bg-dark-pink text-white"
+                      : "text-dark-pink hover:bg-light-pink"
+                  }`}
+                >
+                  Mine
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAdminScope("all")}
+                  className={`px-3.5 py-1 rounded-full text-small font-semibold transition cursor-pointer ${
+                    adminScope === "all"
+                      ? "bg-dark-pink text-white"
+                      : "text-dark-pink hover:bg-light-pink"
+                  }`}
+                >
+                  All Users
+                </button>
+              </div>
+            )}
+
+            <Button
+              fullRound
+              hideShadow
+              color="white"
+              className="whitespace-nowrap"
+              onClick={() => navigate("/reservations")}
+            >
+              My Reservations
+            </Button>
+          </div>
         </div>
 
         {/* Status Filter Pills */}
@@ -109,7 +176,11 @@ function InvitationsPage() {
       {filteredInvitations.length > 0 ? (
         <div className="flex flex-col gap-3">
           {filteredInvitations.map((invitation) => (
-            <InvitationCard key={invitation._id} invitation={invitation} />
+            <InvitationCard
+              key={invitation._id}
+              invitation={invitation}
+              showRecipient={isAdmin && adminScope === "all"}
+            />
           ))}
         </div>
       ) : (
@@ -121,7 +192,9 @@ function InvitationsPage() {
           />
           <p className="text-body text-black/70">
             {activeFilter === "all"
-              ? "You have no invitations yet."
+              ? isAdmin && adminScope === "all"
+                ? "There are no invitations in the system yet."
+                : "You have no invitations yet."
               : `No ${activeFilter} invitations found.`}
           </p>
         </div>

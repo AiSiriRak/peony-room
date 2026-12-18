@@ -56,7 +56,7 @@ function SpaceCard({ space }) {
         </div>
 
         {/* Link action */}
-        <div className="flex flex-col items-stretch shrink-0 self-end gap-4">
+        <div className="flex flex-col items-stretch shrink-0 self-end gap-2">
           <Button
             fullRound
             hideShadow

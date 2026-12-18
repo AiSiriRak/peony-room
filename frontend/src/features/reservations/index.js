@@ -13,3 +13,4 @@ export { ReservationDateField } from "./components/ReservationDateField";
 export { ReservationSpaceCard } from "./components/ReservationSpaceCard";
 export { AttendeeListCard } from "./components/AttendeeListCard";
 export { InvitationListCard } from "./components/InvitationListCard";
+export { ReservationCard } from "./components/ReservationCard";

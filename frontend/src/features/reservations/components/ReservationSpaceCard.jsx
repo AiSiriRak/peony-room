@@ -1,7 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../../components/Button";
-import { formatEnglishDate, getTodayStr } from "../utils/dateUtils";
+import { ReservationDateField } from "./ReservationDateField";
+import { getCoworkingSpaceById } from "../../coworkingspaces/api/coworkingSpaceApi";
+import {
+  formatEnglishDate,
+  getTodayStr,
+  extractReservedDates,
+} from "../utils/dateUtils";
 
 export function ReservationSpaceCard({
   reservation,
@@ -18,6 +24,61 @@ export function ReservationSpaceCard({
   const [reserveDate, setReserveDate] = useState(reservation.reserveDate || "");
   const [isSaving, setIsSaving] = useState(false);
   const [editError, setEditError] = useState("");
+  const [fullSpace, setFullSpace] = useState(null);
+
+  const space = useMemo(
+    () => reservation.coworkingSpace || {},
+    [reservation.coworkingSpace]
+  );
+  const spaceId = space._id || space.id;
+  const todayStr = getTodayStr();
+
+  // Fetch full space object when editing so extractReservedDates gets all reservations
+  useEffect(() => {
+    if (!isEditing || !spaceId) return;
+
+    let isMounted = true;
+
+    const loadSpace = async () => {
+      try {
+        const response = await getCoworkingSpaceById(spaceId);
+        const data = response?.data?.data || response?.data || response;
+        if (isMounted && data) {
+          setFullSpace(data);
+        }
+      } catch {
+        // Fallback silently; backend will still validate on submit
+      }
+    };
+
+    loadSpace();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isEditing, spaceId]);
+
+  // Extract reserved dates using the exact same helper as useReservationCreate,
+  // excluding this reservation's own current date
+  const reservedDatesSet = useMemo(() => {
+    const dates = extractReservedDates(fullSpace || space);
+    if (reservation.reserveDate) {
+      dates.delete(reservation.reserveDate);
+    }
+    return dates;
+  }, [fullSpace, space, reservation.reserveDate]);
+
+  const upcomingReservedDates = useMemo(
+    () =>
+      Array.from(reservedDatesSet)
+        .filter((d) => d >= todayStr)
+        .sort(),
+    [reservedDatesSet, todayStr]
+  );
+
+  const isSelectedDateBlocked = Boolean(
+    reserveDate && reservedDatesSet.has(reserveDate)
+  );
 
   const handleOpenEdit = () => {
     setReserveDate(reservation.reserveDate || "");
@@ -25,8 +86,23 @@ export function ReservationSpaceCard({
     setIsEditing(true);
   };
 
+  const handleDateChange = (selected) => {
+    setReserveDate(selected);
+    if (selected && reservedDatesSet.has(selected)) {
+      setEditError(
+        `This co-working space is already reserved on ${formatEnglishDate(
+          selected
+        )}. Please choose another date.`
+      );
+    } else {
+      setEditError("");
+    }
+  };
+
   const handleUpdateDate = async (e) => {
     e.preventDefault();
+    if (!reserveDate || isSelectedDateBlocked) return;
+
     try {
       setIsSaving(true);
       setEditError("");
@@ -40,8 +116,6 @@ export function ReservationSpaceCard({
       setIsSaving(false);
     }
   };
-
-  const space = reservation.coworkingSpace || {};
 
   return (
     <section className="w-full bg-white rounded-card border border-dark-pink p-6 sm:p-8 flex flex-col gap-6">
@@ -167,55 +241,51 @@ export function ReservationSpaceCard({
 
       {/* Inline Edit Date Form */}
       {isEditing && canManage && (
-        <form
-          onSubmit={handleUpdateDate}
-          className="border-t border-dark-pink/30 pt-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-3"
-        >
-          <div className="flex-1 flex flex-col gap-1">
-            <label
-              htmlFor="editReserveDate"
-              className="text-small font-semibold text-black"
-            >
-              New Reservation Date
-            </label>
-            <input
-              id="editReserveDate"
-              type="date"
-              lang="en-US"
-              min={getTodayStr()}
-              value={reserveDate}
-              onChange={(e) => setReserveDate(e.target.value)}
-              required
-              className="h-10 px-4 rounded-full border border-dark-pink bg-white text-body text-black focus:outline-none focus:ring-2 focus:ring-primary-pink"
+        <div className="w-full border-t border-dark-pink/30 pt-5">
+          <form
+            onSubmit={handleUpdateDate}
+            className="w-full max-w-3xl mx-auto flex flex-col gap-5"
+          >
+            <ReservationDateField
+              reserveDate={reserveDate}
+              todayStr={todayStr}
+              upcomingReservedDates={upcomingReservedDates}
+              isBlocked={isSelectedDateBlocked}
+              onChange={handleDateChange}
             />
-          </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:w-auto">
-            <Button
-              type="button"
-              fullRound
-              hideShadow
-              color="white"
-              className="h-10 w-full justify-center whitespace-nowrap"
-              onClick={() => {
-                setIsEditing(false);
-                setReserveDate(reservation.reserveDate || "");
-                setEditError("");
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              fullRound
-              hideShadow
-              disabled={isSaving}
-              className="h-10 w-full justify-center whitespace-nowrap"
-            >
-              {isSaving ? "Saving..." : "Save Date"}
-            </Button>
-          </div>
-        </form>
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <Button
+                type="button"
+                fullRound
+                hideShadow
+                color="white"
+                className="h-10 w-full justify-center"
+                onClick={() => {
+                  setIsEditing(false);
+                  setReserveDate(reservation.reserveDate || "");
+                  setEditError("");
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                fullRound
+                hideShadow
+                disabled={
+                  isSaving ||
+                  isSelectedDateBlocked ||
+                  !reserveDate ||
+                  reserveDate === reservation.reserveDate
+                }
+                className="h-10 w-full justify-center"
+              >
+                {isSaving ? "Saving..." : "Save Date"}
+              </Button>
+            </div>
+          </form>
+        </div>
       )}
     </section>
   );

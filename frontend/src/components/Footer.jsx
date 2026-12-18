@@ -18,6 +18,18 @@ function Footer() {
           >
             Co-working Spaces
           </Link>
+          <Link
+            to="/reservations"
+            className="hover:text-dark-pink transition-colors"
+          >
+            Reservations
+          </Link>
+          <Link
+            to="/invitations"
+            className="hover:text-dark-pink transition-colors"
+          >
+            Invitations
+          </Link>
         </div>
       </div>
     </footer>

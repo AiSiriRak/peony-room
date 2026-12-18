@@ -8,7 +8,7 @@ const STATUS_PANEL_CLASSES = {
   declined: "bg-status-declined-bg text-status-declined-text",
 };
 
-export function InvitationCard({ invitation }) {
+export function InvitationCard({ invitation, showRecipient }) {
   const navigate = useNavigate();
 
   const normalizedStatus = invitation.status?.toLowerCase();
@@ -18,11 +18,16 @@ export function InvitationCard({ invitation }) {
   const reservation = invitation.reservation || {};
   const space = reservation.coworkingSpace || {};
   const inviter = invitation.inviter || reservation.user || {};
+  const recipient = invitation.recipient || {};
+  const recipientEmail = recipient.email || invitation.email;
+  const recipientName = recipient.name || (recipientEmail ? "" : "Recipient");
   const reservationId = reservation._id || reservation.id;
 
   const isClickable =
     Boolean(reservationId) &&
-    (normalizedStatus === "pending" || normalizedStatus === "accepted");
+    (normalizedStatus === "pending" ||
+      normalizedStatus === "accepted" ||
+      Boolean(showRecipient));
 
   const handleOpenReservation = () => {
     if (isClickable) {
@@ -83,6 +88,18 @@ export function InvitationCard({ invitation }) {
               <span className="text-dark-pink">({inviter.email})</span>
             ) : null}
           </p>
+
+          {showRecipient && (
+            <p className="text-small text-black/70 truncate">
+              <span className="font-semibold text-black">Recipient: </span>
+              {recipientName}{" "}
+              {recipientEmail ? (
+                <span className="text-dark-pink">
+                  {recipientName ? `(${recipientEmail})` : recipientEmail}
+                </span>
+              ) : null}
+            </p>
+          )}
         </div>
 
         {/* Link Button for Pending & Accepted */}
@@ -99,7 +116,7 @@ export function InvitationCard({ invitation }) {
                 handleOpenReservation();
               }}
             >
-              {normalizedStatus === "pending"
+              {normalizedStatus === "pending" && !showRecipient
                 ? "Review & Respond"
                 : "View Reservation"}
             </Button>

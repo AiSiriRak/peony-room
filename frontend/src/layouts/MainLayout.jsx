@@ -6,7 +6,7 @@ import Sidebar from "../components/Sidebar";
 import Footer from "../components/Footer";
 
 const isDetailRoute = (pathname) => {
-  return /^\/(coworking-spaces|reservations|invitations)\/[^/]+(\/edit)?$/.test(
+  return /^\/(coworking-spaces|reservations)\/[^/]+(\/(edit|book))?$/.test(
     pathname
   );
 };
