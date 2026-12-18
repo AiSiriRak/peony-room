@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { Button } from "../../components/Button";
 import { useAuth } from "../../features/auth";
-import { getLineLink } from "../../features/line";
+import { createLinkCode } from "../../features/line";
 
 function HomePage() {
   const navigate = useNavigate();
@@ -15,11 +15,11 @@ function HomePage() {
 
   const isLineLinked = Boolean(user?.lineUserId);
 
-  const handleGetLineLink = async () => {
+  const handleCreateLinkCode = async () => {
     try {
       setLineError("");
       setIsGeneratingLine(true);
-      const response = await getLineLink();
+      const response = await createLinkCode();
       setLineCode(response.code);
     } catch (error) {
       setLineError(
@@ -162,7 +162,7 @@ function HomePage() {
                 fullRound
                 hideShadow
                 disabled={isGeneratingLine}
-                onClick={handleGetLineLink}
+                onClick={handleCreateLinkCode}
               >
                 {isGeneratingLine ? "Generating..." : "Get LINE Code"}
               </Button>
