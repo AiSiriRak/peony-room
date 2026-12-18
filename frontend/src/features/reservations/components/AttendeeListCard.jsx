@@ -46,8 +46,8 @@ export function AttendeeListCard({
         {cobookers.map((member) => {
           const acceptedInvite = invitations.find(
             (inv) =>
-              (inv.recipient?._id || inv.recipient) === member._id &&
-              inv.status === "accepted"
+              String(inv.recipient?._id || inv.recipient) ===
+                String(member._id) && inv.status === "accepted"
           );
 
           return (

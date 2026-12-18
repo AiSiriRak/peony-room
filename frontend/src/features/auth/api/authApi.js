@@ -1,7 +1,9 @@
 import api from "../../../lib/axios";
 
+const AUTH_BASE = "/auth";
+
 export const register = async (userData) => {
-    const response = await api.post("/auth/register", userData);
+    const response = await api.post(`${AUTH_BASE}/register`, userData);
 
     const token = response.data.token || response.data.data?.token;
     if (token) {
@@ -12,7 +14,7 @@ export const register = async (userData) => {
 };
 
 export const login = async (email, password) => {
-    const response = await api.post("/auth/login", {
+    const response = await api.post(`${AUTH_BASE}/login`, {
         email,
         password,
     });
@@ -28,7 +30,7 @@ export const login = async (email, password) => {
 export const logout = async () => {
     try {
         if (localStorage.getItem("token")) {
-            await api.get("/auth/logout");
+            await api.get(`${AUTH_BASE}/logout`);
         }
     } catch (error) {
         console.error("Logout request failed:", error);
@@ -38,6 +40,6 @@ export const logout = async () => {
 };
 
 export const getMe = async () => {
-    const response = await api.get("/auth/me");
+    const response = await api.get(`${AUTH_BASE}/me`);
     return response.data.data;
 };

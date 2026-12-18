@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+
 import { Button } from "../../../components/Button";
-import { ReservationDateField } from "./ReservationDateField";
+
 import { getCoworkingSpaceById } from "../../coworkingspaces/api/coworkingSpaceApi";
+import { ReservationDateField } from "./ReservationDateField";
 import {
   formatEnglishDate,
   getTodayStr,
@@ -41,8 +43,7 @@ export function ReservationSpaceCard({
 
     const loadSpace = async () => {
       try {
-        const response = await getCoworkingSpaceById(spaceId);
-        const data = response?.data?.data || response?.data || response;
+        const data = await getCoworkingSpaceById(spaceId);
         if (isMounted && data) {
           setFullSpace(data);
         }

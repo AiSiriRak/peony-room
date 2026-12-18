@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "../../components/Button";
+
 import { useAuth } from "../../features/auth";
 import { createLinkCode, getAddLineLink } from "../../features/line";
 
 function HomePage() {
   const navigate = useNavigate();
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading, logout, refreshUser } = useAuth();
 
   const [addFriendUrl, setAddFriendUrl] = useState("");
   const [qrCodeImage, setQrCodeImage] = useState("");
@@ -15,6 +16,7 @@ function HomePage() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [lineError, setLineError] = useState("");
   const [isGeneratingLine, setIsGeneratingLine] = useState(false);
+  const [isCheckingLine, setIsCheckingLine] = useState(false);
 
   const isLineLinked = Boolean(user?.lineUserId);
 
@@ -27,7 +29,7 @@ function HomePage() {
         const response = await getAddLineLink();
         if (!isMounted) return;
 
-        const url = response?.link || "";
+        const url = response?.link || response?.data?.link || "";
         setAddFriendUrl(url);
 
         if (url) {
@@ -48,13 +50,25 @@ function HomePage() {
     };
   }, [user, isLineLinked]);
 
+  // Re-check user profile when returning from LINE app so lineUserId updates automatically
+  useEffect(() => {
+    if (!user || isLineLinked || !refreshUser) return;
+
+    const handleFocus = () => {
+      refreshUser().catch(() => {});
+    };
+
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, [user, isLineLinked, refreshUser]);
+
   const handleCreateLinkCode = async () => {
     try {
       setLineError("");
       setCopiedCode(false);
       setIsGeneratingLine(true);
       const response = await createLinkCode();
-      setLineCode(response.code || response.data?.code || "");
+      setLineCode(response?.code || response?.data?.code || "");
     } catch (error) {
       setLineError(
         error?.response?.data?.message || "Failed to generate LINE link code."
@@ -76,6 +90,20 @@ function HomePage() {
       );
     }
   };
+
+  const handleCheckLineStatus = async () => {
+    if (!refreshUser) return;
+    try {
+      setLineError("");
+      setIsCheckingLine(true);
+      await refreshUser();
+    } catch {
+      setLineError("Could not refresh LINE status. Please try again.");
+    } finally {
+      setIsCheckingLine(false);
+    }
+  };
+
   const handleLogout = async () => {
     await logout();
     navigate("/login");
@@ -173,7 +201,11 @@ function HomePage() {
             <p>
               <span className="font-semibold">Member Since: </span>
               <span className="font-normal text-dark-pink">
-                {new Date(user.createdAt).toLocaleDateString()}
+                {new Date(user.createdAt).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
               </span>
             </p>
           )}
@@ -193,11 +225,26 @@ function HomePage() {
               </p>
             </div>
 
-            {isLineLinked && (
+            {isLineLinked ? (
               <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-small font-semibold bg-light-pink text-dark-pink border border-dark-pink self-start sm:self-center shrink-0">
                 <span className="w-2.5 h-2.5 rounded-full bg-dark-pink" />
                 LINE Linked
               </span>
+            ) : (
+              lineCode &&
+              refreshUser && (
+                <Button
+                  type="button"
+                  fullRound
+                  hideShadow
+                  color="white"
+                  disabled={isCheckingLine}
+                  className="self-start sm:self-center shrink-0 whitespace-nowrap"
+                  onClick={handleCheckLineStatus}
+                >
+                  {isCheckingLine ? "Checking..." : "Refresh Status"}
+                </Button>
+              )
             )}
           </div>
 

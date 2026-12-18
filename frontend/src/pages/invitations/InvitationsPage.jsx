@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
 import LoadingIcon from "../../assets/images/Loading.svg";
@@ -16,11 +16,17 @@ const FILTER_TABS = [
 function InvitationsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { invitations, isLoading, error } = useInvitations();
+  const { invitations, isLoading, error, refetch } = useInvitations();
 
   const isAdmin = user?.role === "admin";
   const [adminScope, setAdminScope] = useState("mine"); // "mine" | "all"
   const [activeFilter, setActiveFilter] = useState("all");
+
+  useEffect(() => {
+    const handleFocus = () => refetch({ silent: true });
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, [refetch]);
 
   // 1. Scope invitations first (admins can toggle between their own and system-wide)
   const scopedInvitations = useMemo(() => {
@@ -177,7 +183,7 @@ function InvitationsPage() {
         <div className="flex flex-col gap-3">
           {filteredInvitations.map((invitation) => (
             <InvitationCard
-              key={invitation._id}
+              key={invitation._id || invitation.id}
               invitation={invitation}
               showRecipient={isAdmin && adminScope === "all"}
             />

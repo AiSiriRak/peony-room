@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { getMyInvitations } from "../api/invitationApi";
+
+import { getInvitations } from "../api/invitationApi";
 
 export function useInvitations() {
     const [invitations, setInvitations] = useState([]);
@@ -11,9 +12,9 @@ export function useInvitations() {
 
         const loadInvitations = async () => {
             try {
-                const data = await getMyInvitations();
+                const data = await getInvitations();
                 if (isMounted) {
-                    setInvitations(data);
+                    setInvitations(Array.isArray(data) ? data : []);
                     setError(null);
                 }
             } catch (err) {
@@ -37,18 +38,24 @@ export function useInvitations() {
         };
     }, []);
 
-    const refetch = useCallback(async () => {
+    const refetch = useCallback(async ({ silent = false } = {}) => {
         try {
-            setIsLoading(true);
+            if (!silent) {
+                setIsLoading(true);
+            }
             setError(null);
-            const data = await getMyInvitations();
-            setInvitations(data);
+            const data = await getInvitations();
+            setInvitations(Array.isArray(data) ? data : []);
         } catch (err) {
-            setError(
-                err.response?.data?.message || "Failed to load invitations."
-            );
+            if (!silent) {
+                setError(
+                    err.response?.data?.message || "Failed to load invitations."
+                );
+            }
         } finally {
-            setIsLoading(false);
+            if (!silent) {
+                setIsLoading(false);
+            }
         }
     }, []);
 

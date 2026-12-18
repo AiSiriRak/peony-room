@@ -1,5 +1,7 @@
 import { useNavigate } from "react-router-dom";
+
 import { Button } from "../../../components/Button";
+
 import { formatEnglishDate } from "../../reservations/utils/dateUtils";
 
 const STATUS_PANEL_CLASSES = {
@@ -38,6 +40,14 @@ export function InvitationCard({ invitation, showRecipient }) {
   return (
     <div
       onClick={handleOpenReservation}
+      role={isClickable ? "button" : undefined}
+      tabIndex={isClickable ? 0 : undefined}
+      onKeyDown={(e) => {
+        if (isClickable && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          handleOpenReservation();
+        }
+      }}
       className={`w-full bg-white rounded-card border border-dark-pink overflow-hidden flex flex-col sm:flex-row items-stretch ${
         isClickable ? "cursor-pointer hover:border-primary-pink transition" : ""
       }`}

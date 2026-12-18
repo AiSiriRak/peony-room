@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+
 import { formatEnglishDate } from "../utils/dateUtils";
 
 const MONTH_NAMES = [
@@ -33,9 +34,15 @@ export function ReservationDateField({
 }) {
   const [todayYear, todayMonth] = todayStr.split("-").map(Number);
 
+  const [initialYear, initialMonth] = useMemo(() => {
+    const base =
+      reserveDate && reserveDate >= todayStr ? reserveDate : todayStr;
+    return base.split("-").map(Number);
+  }, [reserveDate, todayStr]);
+
   // Current month being viewed in the calendar
-  const [viewYear, setViewYear] = useState(todayYear);
-  const [viewMonth, setViewMonth] = useState(todayMonth - 1); // 0-indexed
+  const [viewYear, setViewYear] = useState(initialYear);
+  const [viewMonth, setViewMonth] = useState(initialMonth - 1); // 0-indexed
 
   const reservedSet = useMemo(
     () => new Set(upcomingReservedDates || []),

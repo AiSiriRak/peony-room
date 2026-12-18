@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
-import api from "../../../lib/axios";
+import { getCoworkingSpaceById } from "../../coworkingspaces/api/coworkingSpaceApi";
 import { createReservation } from "../api/reservationApi";
 import {
     getTodayStr,
@@ -21,21 +21,37 @@ export function useReservationCreate(spaceId) {
     const todayStr = getTodayStr();
 
     useEffect(() => {
+        if (!spaceId) return;
+
+        let isMounted = true;
+
         const fetchSpace = async () => {
             try {
                 setIsLoadingSpace(true);
-                const res = await api.get(`/coworking-spaces/${spaceId}`);
-                setSpace(res.data.data);
+                const data = await getCoworkingSpaceById(spaceId);
+                if (isMounted) {
+                    setSpace(data);
+                    setError("");
+                }
             } catch (err) {
-                setError(
-                    err.response?.data?.message ||
-                        "Failed to load co-working space details."
-                );
+                if (isMounted) {
+                    setError(
+                        err.response?.data?.message ||
+                            "Failed to load co-working space details."
+                    );
+                }
             } finally {
-                setIsLoadingSpace(false);
+                if (isMounted) {
+                    setIsLoadingSpace(false);
+                }
             }
         };
+
         fetchSpace();
+
+        return () => {
+            isMounted = false;
+        };
     }, [spaceId]);
 
     const reservedDatesSet = useMemo(
@@ -85,7 +101,7 @@ export function useReservationCreate(spaceId) {
             setIsSubmitting(true);
             setError("");
             const created = await createReservation(spaceId, { reserveDate });
-            navigate(`/reservations/${created._id}`);
+            navigate(`/reservations/${created._id || created.id}`);
         } catch (err) {
             setError(
                 err.response?.data?.message || "Unable to create reservation."

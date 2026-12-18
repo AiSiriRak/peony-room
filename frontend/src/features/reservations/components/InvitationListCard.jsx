@@ -1,7 +1,9 @@
 import { useState } from "react";
-import LoadingIcon from "../../../assets/images/Loading.svg";
+
 import { Button } from "../../../components/Button";
 import { TextInput } from "../../../components/TextInput";
+
+import LoadingIcon from "../../../assets/images/Loading.svg";
 
 const STATUS_PANEL_CLASSES = {
   accepted: "bg-status-accepted-bg text-status-accepted-text",
@@ -100,7 +102,8 @@ export function InvitationListCard({
 
             const recipientId = inv.recipient?._id || inv.recipient;
             const isRecipient =
-              Boolean(currentUserId) && recipientId === currentUserId;
+              Boolean(currentUserId && recipientId) &&
+              String(recipientId) === String(currentUserId);
             const isPending = normalizedStatus === "pending";
 
             return (

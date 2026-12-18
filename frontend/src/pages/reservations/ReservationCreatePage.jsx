@@ -1,13 +1,14 @@
 import { useNavigate, useParams } from "react-router-dom";
 
 import { Button } from "../../components/Button";
-import ArrowLeftIcon from "../../assets/images/ArrowLeft.svg";
 
 import {
   useReservationCreate,
   ReservationSpaceSummary,
   ReservationDateField,
 } from "../../features/reservations";
+
+import ArrowLeftIcon from "../../assets/images/ArrowLeft.svg";
 
 function ReservationCreatePage() {
   const { spaceId } = useParams();
@@ -30,6 +31,23 @@ function ReservationCreatePage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-10 text-center text-body text-black/60">
         Loading co-working space...
+      </div>
+    );
+  }
+
+  if (!space) {
+    return (
+      <div className="w-full px-6 py-8 flex flex-col items-start gap-4">
+        <p className="text-body text-red">
+          {error || "Co-working space not found."}
+        </p>
+        <Button
+          fullRound
+          hideShadow
+          onClick={() => navigate("/coworking-spaces")}
+        >
+          Back to Spaces
+        </Button>
       </div>
     );
   }
@@ -88,7 +106,7 @@ function ReservationCreatePage() {
                 type="submit"
                 fullRound
                 hideShadow
-                disabled={isSubmitting || isSelectedDateBlocked}
+                disabled={isSubmitting || isSelectedDateBlocked || !reserveDate}
                 className="h-10 w-full justify-center"
               >
                 {isSubmitting ? "Booking..." : "Confirm Booking"}

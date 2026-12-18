@@ -1,15 +1,18 @@
 import { useNavigate } from "react-router-dom";
+
 import { Button } from "../../../components/Button";
 
 function SpaceCard({ space }) {
   const navigate = useNavigate();
 
+  const spaceId = space._id || space.id;
+
   const handleBookSpace = () => {
-    navigate(`/coworking-spaces/${space.id}/book`);
+    navigate(`/coworking-spaces/${spaceId}/book`);
   };
 
   const handleViewDetails = () => {
-    navigate(`/coworking-spaces/${space.id}`);
+    navigate(`/coworking-spaces/${spaceId}`);
   };
 
   return (

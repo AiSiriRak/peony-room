@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import { Button } from "../../components/Button";
 import { TextInput } from "../../components/TextInput";
+
 import { useAuth } from "../../features/auth";
 
 function RegisterPage() {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { register, isAuthenticated, isLoading } = useAuth();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -16,6 +17,10 @@ function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorText, setErrorText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  if (!isLoading && isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -60,9 +65,11 @@ function RegisterPage() {
     <div className="w-full min-h-[calc(100dvh-5rem)] flex justify-center items-center px-6 py-8">
       <form
         onSubmit={handleRegister}
-        className="w-full max-w-md bg-white rounded-card border border-dark-pink p-8 flex flex-col items-center gap-4"
+        className="w-full max-w-xl bg-white rounded-card border border-dark-pink p-8 sm:p-10 flex flex-col items-center gap-5"
       >
-        <h1 className="text-h1 font-semibold text-dark-pink">Create Account</h1>
+        <h1 className="text-h1 font-bold text-dark-pink text-center sm:whitespace-nowrap">
+          Create Account
+        </h1>
 
         <TextInput
           value={name}
@@ -112,7 +119,7 @@ function RegisterPage() {
           fullRound
           hideShadow
           disabled={isSubmitting}
-          className="w-full mt-2"
+          className="w-full"
         >
           {isSubmitting ? "Creating account..." : "Register"}
         </Button>

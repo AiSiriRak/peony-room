@@ -4,10 +4,12 @@ import {
     getReservation,
     updateReservation,
     deleteReservation,
+} from "../api/reservationApi";
+import {
     sendInvitation,
     deleteInvitation,
     respondToInvitation,
-} from "../api/reservationApi";
+} from "../../invitations/api/invitationApi";
 
 export function useReservationDetail(reserveId) {
     const [reservation, setReservation] = useState(null);

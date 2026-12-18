@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { Button } from "../../components/Button";
 import { TextInput } from "../../components/TextInput";
+
 import { useAuth } from "../../features/auth";
 import {
   getCoworkingSpaceById,
@@ -75,9 +76,51 @@ function CoworkingSpaceFormPage() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
+  const validateForm = () => {
+    const trimmedName = formData.name.trim();
+    const trimmedAddress = formData.address.trim();
+    const trimmedTel = formData.telephoneNumber.trim();
+    const openTime = formData.openTime.trim();
+    const closeTime = formData.closeTime.trim();
+    const capacity = Number(formData.maximumCapacity);
+
+    if (!trimmedName || !trimmedAddress || !trimmedTel) {
+      return "Please fill in Space Name, Address, and Telephone Number.";
+    }
+
+    const digitsOnly = trimmedTel.replace(/\D/g, "");
+    if (
+      !/^[+\d\s-]+$/.test(trimmedTel) ||
+      digitsOnly.length < 9 ||
+      digitsOnly.length > 15
+    ) {
+      return "Please enter a valid telephone number (9–15 digits).";
+    }
+
+    if (!openTime || !closeTime) {
+      return "Please specify both Open Time and Close Time.";
+    }
+
+    if (openTime >= closeTime) {
+      return "Close Time must be later than Open Time.";
+    }
+
+    if (!Number.isInteger(capacity) || capacity < 1) {
+      return "Maximum Capacity must be a whole number of at least 1.";
+    }
+
+    return "";
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    const validationError = validateForm();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
 
     const payload = {
       name: formData.name.trim(),
@@ -92,10 +135,11 @@ function CoworkingSpaceFormPage() {
       setIsSubmitting(true);
       if (isEditMode) {
         const updated = await updateCoworkingSpace(spaceId, payload);
-        navigate(`/coworking-spaces/${updated?._id || spaceId}`);
+        navigate(`/coworking-spaces/${updated?._id || updated?.id || spaceId}`);
       } else {
         const created = await createCoworkingSpace(payload);
-        navigate(`/coworking-spaces/${created._id}`);
+        const createdId = created._id || created.id;
+        navigate(`/coworking-spaces/${createdId}`);
       }
     } catch (err) {
       setError(
@@ -222,6 +266,7 @@ function CoworkingSpaceFormPage() {
               required
               type="number"
               min="1"
+              step="1"
               value={formData.maximumCapacity}
               onChange={handleChange("maximumCapacity")}
               placeholder="e.g., 30"

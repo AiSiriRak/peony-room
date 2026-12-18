@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { AuthContext } from "./authContext";
+
 import {
   login as loginApi,
   register as registerApi,
   logout as logoutApi,
   getMe,
 } from "../api/authApi";
+import { AuthContext } from "./authContext";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);

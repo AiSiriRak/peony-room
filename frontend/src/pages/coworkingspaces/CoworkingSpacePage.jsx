@@ -94,7 +94,7 @@ function CoworkingSpacePage() {
           }`}
         >
           {spaces.map((space) => (
-            <SpaceCard key={space._id} space={space} />
+            <SpaceCard key={space._id || space.id} space={space} />
           ))}
         </div>
       )}

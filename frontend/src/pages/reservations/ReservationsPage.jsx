@@ -1,11 +1,12 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
-import LoadingIcon from "../../assets/images/Loading.svg";
 import { Button } from "../../components/Button";
 
 import { useAuth } from "../../features/auth";
 import { useReservations, ReservationCard } from "../../features/reservations";
+
+import LoadingIcon from "../../assets/images/Loading.svg";
 
 const FILTER_TABS = [
   { key: "all", label: "All" },
@@ -16,7 +17,13 @@ const FILTER_TABS = [
 function ReservationsPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { reservations, isLoading, error } = useReservations();
+  const { reservations, isLoading, error, refetch } = useReservations();
+
+  useEffect(() => {
+    const handleFocus = () => refetch({ silent: true });
+    window.addEventListener("focus", handleFocus);
+    return () => window.removeEventListener("focus", handleFocus);
+  }, [refetch]);
 
   const isAdmin = user?.role === "admin";
   const currentUserId = user?._id || user?.id;
@@ -197,7 +204,7 @@ function ReservationsPage() {
         <div className="flex flex-col gap-3">
           {filteredReservations.map((reservation) => (
             <ReservationCard
-              key={reservation._id}
+              key={reservation._id || reservation.id}
               reservation={reservation}
               isOwner={isUserHost(reservation)}
               isCobooker={isUserCobooker(reservation)}

@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
-import LoadingIcon from "../../assets/images/Loading.svg";
 import { Button } from "../../components/Button";
 import { ConfirmModal } from "../../components/ConfirmModal";
+
 import { useAuth } from "../../features/auth";
 import {
   useCoworkingSpace,
   deleteCoworkingSpace,
   SpaceReservationCard,
 } from "../../features/coworkingspaces";
+
+import LoadingIcon from "../../assets/images/Loading.svg";
 
 function CoworkingSpaceDetailPage() {
   const navigate = useNavigate();

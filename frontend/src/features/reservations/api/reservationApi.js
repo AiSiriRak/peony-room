@@ -1,18 +1,21 @@
 import api from "../../../lib/axios";
 
+const COWORKINGSPACES_BASE = "/coworking-spaces";
+const RESERVATIONS_BASE = "/reservations";
+
 export const getReservations = async () => {
-    const response = await api.get("/reservations");
+    const response = await api.get(`${RESERVATIONS_BASE}`);
     return response.data.data;
 };
 
 export const getReservation = async (reservationId) => {
-    const response = await api.get(`/reservations/${reservationId}`);
+    const response = await api.get(`${RESERVATIONS_BASE}/${reservationId}`);
     return response.data.data;
 };
 
 export const createReservation = async (coworkingSpaceId, reserveData) => {
     const response = await api.post(
-        `/coworking-spaces/${coworkingSpaceId}/reservations`,
+        `${COWORKINGSPACES_BASE}/${coworkingSpaceId}/reservations`,
         reserveData
     );
     return response.data.data;
@@ -20,36 +23,13 @@ export const createReservation = async (coworkingSpaceId, reserveData) => {
 
 export const updateReservation = async (reservationId, reserveData) => {
     const response = await api.put(
-        `/reservations/${reservationId}`,
+        `${RESERVATIONS_BASE}/${reservationId}`,
         reserveData
     );
     return response.data.data;
 };
 
 export const deleteReservation = async (reservationId) => {
-    const response = await api.delete(`/reservations/${reservationId}`);
-    return response.data.data;
-};
-
-// Used on ReservationDetailPage to create an invitation into the reservation
-export const sendInvitation = async (reservationId, email) => {
-    const response = await api.post(
-        `/reservations/${reservationId}/invitations`,
-        {
-            email,
-        }
-    );
-    return response.data.data;
-};
-
-// Used on ReservationDetailPage to respond to the invitation
-export const respondToInvitation = async (invitationId, status) => {
-    const response = await api.put(`/invitations/${invitationId}`, { status });
-    return response.data.data;
-};
-
-// Used on ReservationDetailPage to remove a co-booker or cancel a pending invite
-export const deleteInvitation = async (invitationId) => {
-    const response = await api.delete(`/invitations/${invitationId}`);
+    const response = await api.delete(`${RESERVATIONS_BASE}/${reservationId}`);
     return response.data.data;
 };
