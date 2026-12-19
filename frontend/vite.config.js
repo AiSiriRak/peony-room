@@ -8,7 +8,8 @@ export default defineConfig({
     tailwindcss(),
   ],
   server: {
-    allowedHosts: true,
+    host: true,
+    allowedHosts: ["wreath-dividing-foothill.ngrok-free.dev"],
     proxy: {
       '/api': {
         target: 'http://localhost:5000',
