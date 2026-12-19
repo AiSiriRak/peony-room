@@ -24,7 +24,10 @@ exports.getCoworkingSpaces = async (req, res, next) => {
 
         // Prevent users from injecting raw MongoDB operators like ?field[$ne]=x
         queryStr = queryStr.replace(/\$/g, '');
-        queryStr = queryStr.replace(/\b(gt|gte|lt|lte|in)\b/g, (match) => `$${match}`);
+        queryStr = queryStr.replace(
+            /\b(gt|gte|lt|lte|in)\b/g,
+            (match) => `$${match}`,
+        );
 
         // Parse standard comparison operators
         const filter = JSON.parse(queryStr);
@@ -32,7 +35,10 @@ exports.getCoworkingSpaces = async (req, res, next) => {
         if (typeof filter.name === 'string') {
             const trimmedName = filter.name.trim();
             if (trimmedName) {
-                const escapedName = trimmedName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const escapedName = trimmedName.replace(
+                    /[.*+?^${}()|[\]\\]/g,
+                    '\\$&',
+                );
                 filter.name = { $regex: escapedName, $options: 'i' };
             } else {
                 delete filter.name;
@@ -58,7 +64,10 @@ exports.getCoworkingSpaces = async (req, res, next) => {
 
         // Pagination
         const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-        const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 25));
+        const limit = Math.min(
+            100,
+            Math.max(1, parseInt(req.query.limit, 10) || 25),
+        );
 
         const startIndex = (page - 1) * limit;
         const endIndex = page * limit;
