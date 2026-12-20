@@ -26,7 +26,7 @@ function Header({ isSidebarOpen, onToggleSidebar }) {
 
   const handleLogout = async () => {
     await logout();
-    navigate("/login");
+    navigate("/");
   };
 
   return (

@@ -1,6 +1,11 @@
 import { NavLink } from "react-router-dom";
 
+import { useAuth } from "../features/auth";
+
 function Sidebar({ isOpen, onClose }) {
+  const { user } = useAuth();
+  const isLoggedIn = Boolean(user);
+
   const navLinkClass = ({ isActive }) =>
     isActive
       ? "px-4 py-2 rounded-button font-semibold text-body bg-light-pink text-dark-pink"
@@ -23,12 +28,24 @@ function Sidebar({ isOpen, onClose }) {
         >
           Co-working Spaces
         </NavLink>
-        <NavLink to="/reservations" className={navLinkClass} onClick={onClose}>
-          Reservations
-        </NavLink>
-        <NavLink to="/invitations" className={navLinkClass} onClick={onClose}>
-          Invitations
-        </NavLink>
+        {isLoggedIn && (
+          <>
+            <NavLink
+              to="/reservations"
+              className={navLinkClass}
+              onClick={onClose}
+            >
+              Reservations
+            </NavLink>
+            <NavLink
+              to="/invitations"
+              className={navLinkClass}
+              onClick={onClose}
+            >
+              Invitations
+            </NavLink>
+          </>
+        )}
       </nav>
     </aside>
   );
