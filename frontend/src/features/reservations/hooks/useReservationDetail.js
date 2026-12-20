@@ -8,7 +8,6 @@ import {
 import {
     sendInvitation,
     deleteInvitation,
-    respondToInvitation,
 } from "../../invitations/api/invitationApi";
 
 export function useReservationDetail(reserveId) {
@@ -49,21 +48,31 @@ export function useReservationDetail(reserveId) {
         };
     }, [reserveId]);
 
-    const refetch = useCallback(async () => {
-        if (!reserveId) return;
-        try {
-            setIsLoading(true);
-            setError(null);
-            const data = await getReservation(reserveId);
-            setReservation(data);
-        } catch (err) {
-            setError(
-                err.response?.data?.message || "Failed to load reservation"
-            );
-        } finally {
-            setIsLoading(false);
-        }
-    }, [reserveId]);
+    const refetch = useCallback(
+        async ({ silent = false } = {}) => {
+            if (!reserveId) return;
+            try {
+                if (!silent) {
+                    setIsLoading(true);
+                }
+                setError(null);
+                const data = await getReservation(reserveId);
+                setReservation(data);
+            } catch (err) {
+                if (!silent) {
+                    setError(
+                        err.response?.data?.message ||
+                            "Failed to load reservation"
+                    );
+                }
+            } finally {
+                if (!silent) {
+                    setIsLoading(false);
+                }
+            }
+        },
+        [reserveId]
+    );
 
     const editReservation = async (reserveData) => {
         const updated = await updateReservation(reserveId, reserveData);
@@ -87,12 +96,6 @@ export function useReservationDetail(reserveId) {
         await refetch();
     };
 
-    const respondInvitation = async (invitationId, status) => {
-        const updated = await respondToInvitation(invitationId, status);
-        await refetch();
-        return updated;
-    };
-
     return {
         reservation,
         isLoading,
@@ -102,6 +105,5 @@ export function useReservationDetail(reserveId) {
         cancelReservation,
         inviteCobooker,
         removeInvitation,
-        respondInvitation,
     };
 }

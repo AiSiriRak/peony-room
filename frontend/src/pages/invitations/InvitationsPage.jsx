@@ -2,7 +2,9 @@ import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
 import LoadingIcon from "../../assets/images/Loading.svg";
+
 import { Button } from "../../components/Button";
+
 import { useAuth } from "../../features/auth";
 import { useInvitations, InvitationCard } from "../../features/invitations";
 
@@ -36,12 +38,19 @@ function InvitationsPage() {
     const currentEmail = user?.email?.toLowerCase();
 
     return invitations.filter((inv) => {
+      const inviterId =
+        inv.inviter?._id ||
+        inv.inviter ||
+        inv.reservation?.user?._id ||
+        inv.reservation?.user;
       const recipientId =
         inv.recipient?._id || inv.recipient || inv.user?._id || inv.user;
       const inviteEmail = (inv.email || inv.recipient?.email)?.toLowerCase();
 
       return (
-        (currentUserId && String(recipientId) === String(currentUserId)) ||
+        (currentUserId &&
+          (String(recipientId) === String(currentUserId) ||
+            String(inviterId) === String(currentUserId))) ||
         (currentEmail && inviteEmail === currentEmail)
       );
     });
@@ -111,7 +120,7 @@ function InvitationsPage() {
             <p className="text-body text-black/70 mt-1">
               {isAdmin && adminScope === "all"
                 ? "Viewing all invitations across all reservations in the system."
-                : "Open a pending or accepted invitation to view reservation details and respond."}
+                : "Accept or decline pending invitations, or view details for accepted and sent bookings."}
             </p>
           </div>
 
@@ -185,7 +194,9 @@ function InvitationsPage() {
             <InvitationCard
               key={invitation._id || invitation.id}
               invitation={invitation}
+              currentUserId={user?._id || user?.id}
               showRecipient={isAdmin && adminScope === "all"}
+              onResponded={() => refetch({ silent: true })}
             />
           ))}
         </div>

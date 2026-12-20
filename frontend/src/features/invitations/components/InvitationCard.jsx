@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Button } from "../../../components/Button";
 
+import { respondToInvitation } from "../api/invitationApi";
 import { formatEnglishDate } from "../../reservations/utils/dateUtils";
 
 const STATUS_PANEL_CLASSES = {
@@ -10,30 +12,65 @@ const STATUS_PANEL_CLASSES = {
   declined: "bg-status-declined-bg text-status-declined-text",
 };
 
-export function InvitationCard({ invitation, showRecipient }) {
+export function InvitationCard({
+  invitation,
+  currentUserId,
+  showRecipient,
+  onResponded,
+}) {
   const navigate = useNavigate();
+  const [isResponding, setIsResponding] = useState(false);
+  const [respondError, setRespondError] = useState("");
 
   const normalizedStatus = invitation.status?.toLowerCase();
   const panelClasses =
     STATUS_PANEL_CLASSES[normalizedStatus] || "bg-gray text-black";
 
+  const invitationId = invitation._id || invitation.id;
   const reservation = invitation.reservation || {};
-  const space = reservation.coworkingSpace || {};
-  const inviter = invitation.inviter || reservation.user || {};
-  const recipient = invitation.recipient || {};
-  const recipientEmail = recipient.email || invitation.email;
-  const recipientName = recipient.name || (recipientEmail ? "" : "Recipient");
   const reservationId = reservation._id || reservation.id;
+  const space = reservation.coworkingSpace || {};
+
+  const inviter = invitation.inviter || reservation.user || {};
+  const inviterId = inviter._id || inviter;
+  const inviterName = inviter.name || (inviter.email ? "" : "Host");
+
+  const recipient = invitation.recipient || {};
+  const recipientId = recipient._id || recipient;
+  const recipientEmail = recipient.email || invitation.email;
+  const recipientName = recipient.name || (recipientEmail ? "" : "Invitee");
+
+  const isInviter =
+    Boolean(currentUserId) && String(inviterId) === String(currentUserId);
+  const isRecipient =
+    Boolean(currentUserId) && String(recipientId) === String(currentUserId);
+
+  const canRespond = normalizedStatus === "pending" && isRecipient;
 
   const isClickable =
     Boolean(reservationId) &&
-    (normalizedStatus === "pending" ||
-      normalizedStatus === "accepted" ||
-      Boolean(showRecipient));
+    (normalizedStatus === "accepted" || isInviter || Boolean(showRecipient));
 
   const handleOpenReservation = () => {
     if (isClickable) {
       navigate(`/reservations/${reservationId}`);
+    }
+  };
+
+  const handleRespond = async (status) => {
+    if (!canRespond || isResponding || !invitationId) return;
+    try {
+      setIsResponding(true);
+      setRespondError("");
+      await respondToInvitation(invitationId, status);
+      await onResponded?.();
+    } catch (err) {
+      setRespondError(
+        err?.response?.data?.message ||
+          `Failed to ${status === "accepted" ? "accept" : "decline"} invitation.`
+      );
+    } finally {
+      setIsResponding(false);
     }
   };
 
@@ -61,7 +98,7 @@ export function InvitationCard({ invitation, showRecipient }) {
         </span>
       </div>
 
-      {/* Right Details & Link Panel */}
+      {/* Right Details & Actions Panel */}
       <div className="flex-1 min-w-0 p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0 flex flex-col gap-1">
           <h3 className="text-h3 font-bold text-black truncate">
@@ -92,43 +129,85 @@ export function InvitationCard({ invitation, showRecipient }) {
           )}
 
           <p className="text-small text-black/70 truncate">
-            <span className="font-semibold text-black">Invited by: </span>
-            {inviter.name || "Host"}{" "}
+            <span className="font-semibold text-black">Inviter: </span>
+            {inviterName}
+            {isInviter && (
+              <span className="font-semibold text-black"> (You)</span>
+            )}{" "}
             {inviter.email ? (
-              <span className="text-dark-pink">({inviter.email})</span>
+              <span className="text-dark-pink">
+                {inviterName ? `(${inviter.email})` : inviter.email}
+              </span>
             ) : null}
           </p>
 
-          {showRecipient && (
-            <p className="text-small text-black/70 truncate">
-              <span className="font-semibold text-black">Recipient: </span>
-              {recipientName}{" "}
-              {recipientEmail ? (
-                <span className="text-dark-pink">
-                  {recipientName ? `(${recipientEmail})` : recipientEmail}
-                </span>
-              ) : null}
-            </p>
+          <p className="text-small text-black/70 truncate">
+            <span className="font-semibold text-black">Invitee: </span>
+            {recipientName}
+            {isRecipient && (
+              <span className="font-semibold text-black"> (You)</span>
+            )}{" "}
+            {recipientEmail ? (
+              <span className="text-dark-pink">
+                {recipientName ? `(${recipientEmail})` : recipientEmail}
+              </span>
+            ) : null}
+          </p>
+
+          {respondError && (
+            <p className="text-small text-red mt-1">{respondError}</p>
           )}
         </div>
 
-        {/* Link Button for Pending & Accepted */}
+        {/* Accept / Decline Buttons for Recipient's Pending Invitations */}
+        {canRespond && (
+          <div className="shrink-0 flex flex-row lg:flex-col self-start lg:self-end gap-2">
+            <Button
+              type="button"
+              fullRound
+              hideShadow
+              color="pink"
+              disabled={isResponding}
+              className="whitespace-nowrap px-5 justify-center"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleRespond("accepted");
+              }}
+            >
+              {isResponding ? "Updating..." : "Accept"}
+            </Button>
+            <Button
+              type="button"
+              fullRound
+              hideShadow
+              color="white"
+              disabled={isResponding}
+              className="whitespace-nowrap px-5 justify-center"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleRespond("declined");
+              }}
+            >
+              Decline
+            </Button>
+          </div>
+        )}
+
+        {/* View Reservation Button for Accepted Invitations, Inviter, or Admin View */}
         {isClickable && (
           <div className="shrink-0 self-start lg:self-end">
             <Button
               type="button"
               fullRound
               hideShadow
-              color={normalizedStatus === "pending" ? "pink" : "white"}
+              color="white"
               className="whitespace-nowrap px-5"
               onClick={(e) => {
                 e.stopPropagation();
                 handleOpenReservation();
               }}
             >
-              {normalizedStatus === "pending" && !showRecipient
-                ? "Review & Respond"
-                : "View Reservation"}
+              View Reservation
             </Button>
           </div>
         )}

@@ -14,10 +14,6 @@ import {
 export function ReservationSpaceCard({
   reservation,
   canManage,
-  pendingInvitation,
-  isRespondingInvite,
-  onAcceptInvite,
-  onOpenDeclineModal,
   onSaveDate,
   onOpenCancelModal,
 }) {
@@ -167,32 +163,6 @@ export function ReservationSpaceCard({
         {/* Right: Vertical Action Buttons */}
         {!isEditing && (
           <div className="flex flex-col items-stretch shrink-0 self-end gap-2">
-            {/* Recipient Decision Actions (when user has a pending invitation) */}
-            {pendingInvitation && (
-              <>
-                <Button
-                  fullRound
-                  hideShadow
-                  disabled={isRespondingInvite}
-                  className="whitespace-nowrap justify-center"
-                  onClick={() => onAcceptInvite(pendingInvitation._id)}
-                >
-                  {isRespondingInvite ? "Accepting..." : "Accept Invitation"}
-                </Button>
-
-                <Button
-                  fullRound
-                  hideShadow
-                  color="white"
-                  disabled={isRespondingInvite}
-                  className="whitespace-nowrap justify-center"
-                  onClick={onOpenDeclineModal}
-                >
-                  Decline Invitation
-                </Button>
-              </>
-            )}
-
             {/* Host / Admin Actions */}
             {canManage && (
               <>
@@ -222,13 +192,9 @@ export function ReservationSpaceCard({
               hideShadow
               color="white"
               className="whitespace-nowrap justify-center"
-              onClick={() =>
-                navigate(pendingInvitation ? "/invitations" : "/reservations")
-              }
+              onClick={() => navigate("/reservations")}
             >
-              {pendingInvitation
-                ? "Back to Invitations"
-                : "Back to Reservations"}
+              Back to Reservations
             </Button>
           </div>
         )}
