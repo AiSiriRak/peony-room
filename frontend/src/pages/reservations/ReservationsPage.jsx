@@ -86,6 +86,12 @@ function ReservationsPage() {
     return scopedReservations.filter((r) => isUserCobooker(r));
   }, [scopedReservations, activeFilter, isUserHost, isUserCobooker]);
 
+  const handleScopeChange = (nextScope) => {
+    setAdminScope(nextScope);
+    setActiveFilter("all");
+    refetch({ silent: true });
+  };
+
   if (isLoading) {
     return (
       <div className="w-full px-6 py-8">
@@ -141,7 +147,7 @@ function ReservationsPage() {
               <div className="inline-flex rounded-full border border-dark-pink bg-light-pink/40 p-1">
                 <button
                   type="button"
-                  onClick={() => setAdminScope("mine")}
+                  onClick={() => handleScopeChange("mine")}
                   className={`px-3.5 py-1 rounded-full text-small font-semibold transition cursor-pointer ${
                     adminScope === "mine"
                       ? "bg-dark-pink text-white"
@@ -152,7 +158,7 @@ function ReservationsPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setAdminScope("all")}
+                  onClick={() => handleScopeChange("all")}
                   className={`px-3.5 py-1 rounded-full text-small font-semibold transition cursor-pointer ${
                     adminScope === "all"
                       ? "bg-dark-pink text-white"
@@ -184,7 +190,10 @@ function ReservationsPage() {
                 <button
                   key={tab.key}
                   type="button"
-                  onClick={() => setActiveFilter(tab.key)}
+                  onClick={() => {
+                    setActiveFilter(tab.key);
+                    refetch({ silent: true });
+                  }}
                   className={`px-4 py-1.5 rounded-full text-small font-semibold border transition cursor-pointer ${
                     isActive
                       ? "bg-primary-pink text-black border-dark-pink"
