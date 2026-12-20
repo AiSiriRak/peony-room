@@ -29,6 +29,7 @@ function CoworkingSpaceFormPage() {
   });
 
   const [isLoadingData, setIsLoadingData] = useState(isEditMode);
+  const [loadError, setLoadError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -40,8 +41,14 @@ function CoworkingSpaceFormPage() {
     async function fetchSpace() {
       try {
         setIsLoadingData(true);
+        setLoadError("");
         const space = await getCoworkingSpaceById(spaceId);
         if (!isMounted) return;
+
+        if (!space) {
+          setLoadError("Co-working space not found.");
+          return;
+        }
 
         setFormData({
           name: space.name || "",
@@ -56,7 +63,7 @@ function CoworkingSpaceFormPage() {
         });
       } catch (err) {
         if (isMounted) {
-          setError(
+          setLoadError(
             err?.response?.data?.message ||
               "Failed to load co-working space details."
           );
@@ -165,6 +172,21 @@ function CoworkingSpaceFormPage() {
         <p className="text-body text-red">
           You do not have permission to access this page.
         </p>
+        <Button
+          fullRound
+          hideShadow
+          onClick={() => navigate("/coworking-spaces")}
+        >
+          Back to Spaces
+        </Button>
+      </div>
+    );
+  }
+
+  if (isEditMode && loadError) {
+    return (
+      <div className="w-full px-6 py-8 flex flex-col items-center gap-4">
+        <p className="text-body text-red">{loadError}</p>
         <Button
           fullRound
           hideShadow

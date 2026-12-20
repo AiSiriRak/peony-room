@@ -1,5 +1,8 @@
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
+import { Button } from "../../components/Button";
+
+import { useAuth } from "../../features/auth";
 import {
   useCoworkingSpaces,
   SpaceFilterBar,
@@ -8,6 +11,10 @@ import {
 } from "../../features/coworkingspaces";
 
 function CoworkingSpacePage() {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+
   const [searchParams, setSearchParams] = useSearchParams();
 
   const name = searchParams.get("name") || "";
@@ -41,6 +48,23 @@ function CoworkingSpacePage() {
 
   return (
     <div className="w-full px-6 py-8 flex flex-col gap-6">
+      {/* Admin Create Action */}
+      {isAdmin && (
+        <div className="w-full flex items-center justify-between gap-4">
+          <span className="px-3 py-0.5 rounded-full text-xs font-semibold uppercase bg-light-pink text-dark-pink border border-primary-pink">
+            Admin View
+          </span>
+          <Button
+            fullRound
+            hideShadow
+            className="whitespace-nowrap"
+            onClick={() => navigate("/coworking-spaces/new")}
+          >
+            New Co-working Space
+          </Button>
+        </div>
+      )}
+
       {/* Filter & Sort Controls */}
       <SpaceFilterBar
         searchName={name}
