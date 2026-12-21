@@ -18,11 +18,11 @@ function SpaceCard({ space }) {
   return (
     <article
       onClick={handleViewDetails}
-      className="bg-white rounded-card overflow-hidden flex flex-col justify-between border border-dark-pink cursor-pointer"
+      className="bg-white rounded-card overflow-hidden flex flex-col justify-between border border-dark-pink cursor-pointer hover:border-primary-pink transition"
     >
-      <div className="p-5 flex flex-row gap-2 justify-between">
-        {/* Space Name and Address */}
-        <div className="flex flex-col p-1">
+      <div className="p-5 flex-1 flex flex-col sm:flex-row justify-between gap-4">
+        {/* Space Name and Details */}
+        <div className="min-w-0 flex flex-col gap-1">
           <h2 className="text-h3 font-bold text-black line-clamp-1">
             {space.name}
           </h2>
@@ -58,11 +58,14 @@ function SpaceCard({ space }) {
           </div>
         </div>
 
-        {/* Link action */}
-        <div className="flex flex-col items-stretch shrink-0 self-end gap-2">
+        {/* Stacked Bottom-Right Actions */}
+        <div className="shrink-0 w-full sm:w-auto flex flex-col items-stretch self-end gap-2">
           <Button
+            type="button"
             fullRound
             hideShadow
+            color="pink"
+            className="w-full whitespace-nowrap px-5 justify-center"
             onClick={(e) => {
               e.stopPropagation();
               handleBookSpace();
@@ -71,8 +74,11 @@ function SpaceCard({ space }) {
             Book Space
           </Button>
           <Button
+            type="button"
             fullRound
             hideShadow
+            color="white"
+            className="w-full whitespace-nowrap px-5 justify-center"
             onClick={(e) => {
               e.stopPropagation();
               handleViewDetails();

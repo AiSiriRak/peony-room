@@ -159,56 +159,58 @@ export function InvitationCard({
           )}
         </div>
 
-        {/* Accept / Decline Buttons for Recipient's Pending Invitations */}
-        {canRespond && (
-          <div className="shrink-0 flex flex-row lg:flex-col self-start lg:self-end gap-2">
-            <Button
-              type="button"
-              fullRound
-              hideShadow
-              color="pink"
-              disabled={isResponding}
-              className="whitespace-nowrap px-5 justify-center"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleRespond("accepted");
-              }}
-            >
-              {isResponding ? "Updating..." : "Accept"}
-            </Button>
-            <Button
-              type="button"
-              fullRound
-              hideShadow
-              color="white"
-              disabled={isResponding}
-              className="whitespace-nowrap px-5 justify-center"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleRespond("declined");
-              }}
-            >
-              Decline
-            </Button>
-          </div>
-        )}
+        {(canRespond || isClickable) && (
+          <div className="shrink-0 w-full sm:w-auto flex flex-col items-stretch self-end gap-2">
+            {/* Accept / Decline Buttons for Recipient's Pending Invitations */}
+            {canRespond && (
+              <>
+                <Button
+                  type="button"
+                  fullRound
+                  hideShadow
+                  color="pink"
+                  disabled={isResponding}
+                  className="w-full whitespace-nowrap px-5 justify-center"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRespond("accepted");
+                  }}
+                >
+                  {isResponding ? "Updating..." : "Accept"}
+                </Button>
+                <Button
+                  type="button"
+                  fullRound
+                  hideShadow
+                  color="white"
+                  disabled={isResponding}
+                  className="w-full whitespace-nowrap px-5 justify-center"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRespond("declined");
+                  }}
+                >
+                  Decline
+                </Button>
+              </>
+            )}
 
-        {/* View Reservation Button for Accepted Invitations, Inviter, or Admin View */}
-        {isClickable && (
-          <div className="shrink-0 self-start lg:self-end">
-            <Button
-              type="button"
-              fullRound
-              hideShadow
-              color="white"
-              className="whitespace-nowrap px-5"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleOpenReservation();
-              }}
-            >
-              View Reservation
-            </Button>
+            {/* View Reservation Button for Accepted Invitations, Inviter, or Admin View */}
+            {isClickable && (
+              <Button
+                type="button"
+                fullRound
+                hideShadow
+                color="white"
+                className="w-full whitespace-nowrap px-5 justify-center"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleOpenReservation();
+                }}
+              >
+                View Reservation
+              </Button>
+            )}
           </div>
         )}
       </div>
