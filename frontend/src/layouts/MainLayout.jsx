@@ -18,19 +18,9 @@ function MainLayout() {
   const headerRef = useRef(null);
   const [headerHeight, setHeaderHeight] = useState(72);
 
-  const initialIsDetail = isDetailRoute(pathname);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
-    if (
-      typeof window !== "undefined" &&
-      window.innerWidth < MOBILE_BREAKPOINT
-    ) {
-      return false;
-    }
-    return !initialIsDetail;
-  });
-  const prevIsDetailRef = useRef(initialIsDetail);
+  // Stores `{ pathname, isOpen }` only when the user manually toggles on the current route
+  const [manualToggle, setManualToggle] = useState(null);
 
-  // Measure real header height so mobile sticky sidebar never hides beneath it
   useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
@@ -46,26 +36,25 @@ function MainLayout() {
     return () => observer.disconnect();
   }, []);
 
-  // Route change behavior:
-  // - Narrow screens (< 768px): always close on every navigation
-  // - Desktop screens (>= 768px): auto-close on detail pages, auto-open on list/home pages
-  useEffect(() => {
-    const isMobile = window.innerWidth < MOBILE_BREAKPOINT;
-    const currentIsDetail = isDetailRoute(pathname);
+  const isMobile =
+    typeof window !== "undefined" && window.innerWidth < MOBILE_BREAKPOINT;
 
-    if (isMobile) {
-      setIsSidebarOpen(false);
-    } else {
-      const prevIsDetail = prevIsDetailRef.current;
-      if (!prevIsDetail && currentIsDetail) {
-        setIsSidebarOpen(false);
-      } else if (prevIsDetail && !currentIsDetail) {
-        setIsSidebarOpen(true);
-      }
+  // Default state when the user hasn't manually toggled on the active `pathname`:
+  // - Narrow screens (< 768px): always closed on every page
+  // - Desktop screens (>= 768px): closed on detail routes, open on list/home routes
+  const defaultIsOpen = isMobile ? false : !isDetailRoute(pathname);
+  const isSidebarOpen =
+    manualToggle?.pathname === pathname ? manualToggle.isOpen : defaultIsOpen;
+
+  const handleToggleSidebar = () => {
+    setManualToggle({ pathname, isOpen: !isSidebarOpen });
+  };
+
+  const handleCloseSidebar = () => {
+    if (window.innerWidth < MOBILE_BREAKPOINT) {
+      setManualToggle({ pathname, isOpen: false });
     }
-
-    prevIsDetailRef.current = currentIsDetail;
-  }, [pathname]);
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -73,7 +62,7 @@ function MainLayout() {
       <Header
         ref={headerRef}
         isSidebarOpen={isSidebarOpen}
-        onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+        onToggleSidebar={handleToggleSidebar}
       />
 
       {/* Middle Shell: Side Navigation + Active Page */}
@@ -81,11 +70,7 @@ function MainLayout() {
         <Sidebar
           isOpen={isSidebarOpen}
           topOffset={headerHeight}
-          onClose={() => {
-            if (window.innerWidth < MOBILE_BREAKPOINT) {
-              setIsSidebarOpen(false);
-            }
-          }}
+          onClose={handleCloseSidebar}
         />
 
         <main className="flex-1">
