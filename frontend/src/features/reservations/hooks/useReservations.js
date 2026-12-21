@@ -25,7 +25,7 @@ export function useReservations() {
                 if (isMounted) {
                     setError(
                         err.response?.data?.message ||
-                            "Failed to load reservations"
+                        "Failed to load reservations"
                     );
                 }
             } finally {
@@ -42,23 +42,29 @@ export function useReservations() {
         };
     }, []);
 
-    const refetch = useCallback(async () => {
+    const refetch = useCallback(async ({ silent = false } = {}) => {
         try {
-            setIsLoading(true);
+            if (!silent) {
+                setIsLoading(true);
+            }
             setError(null);
             const data = await getReservations();
             setReservations(Array.isArray(data) ? data : []);
         } catch (err) {
-            setError(
-                err.response?.data?.message || "Failed to load reservations"
-            );
+            if (!silent) {
+                setError(
+                    err.response?.data?.message || "Failed to load reservations"
+                );
+            }
         } finally {
-            setIsLoading(false);
+            if (!silent) {
+                setIsLoading(false);
+            }
         }
     }, []);
 
-    const addReservation = async (coSpaceId, reserveData) => {
-        const created = await createReservation(coSpaceId, reserveData);
+    const addReservation = async (spaceId, reserveData) => {
+        const created = await createReservation(spaceId, reserveData);
         setReservations((prev) => [created, ...prev]);
         return created;
     };

@@ -21,6 +21,7 @@ function ReservationDetailPage() {
     reservation,
     isLoading,
     error,
+    refreshError,
     refetch,
     editReservation,
     cancelReservation,
@@ -103,6 +104,25 @@ function ReservationDetailPage() {
 
   return (
     <div className="w-full px-6 py-8 flex flex-col gap-8">
+      {refreshError && (
+        <div className="w-full rounded-card border border-dark-pink bg-light-pink p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-small text-dark-pink font-medium">
+            Your change was saved, but the latest reservation data could not be
+            reloaded.
+          </p>
+          <Button
+            type="button"
+            fullRound
+            hideShadow
+            color="white"
+            className="shrink-0 self-start sm:self-center"
+            onClick={() => refetch({ silent: true })}
+          >
+            Reload Data
+          </Button>
+        </div>
+      )}
+
       {/* Section 1: Reservation & Space Detail Card */}
       <ReservationSpaceCard
         reservation={reservation}

@@ -95,13 +95,13 @@ export function ReservationCard({ reservation, isOwner, isCobooker }) {
         </div>
 
         {/* Action Button */}
-        <div className="shrink-0 self-start lg:self-end">
+        <div className="shrink-0 w-full sm:w-auto flex flex-col items-stretch self-end gap-2">
           <Button
             type="button"
             fullRound
             hideShadow
             color={isOwner ? "pink" : "white"}
-            className="whitespace-nowrap px-5"
+            className="w-full whitespace-nowrap px-5 justify-center"
             onClick={(e) => {
               e.stopPropagation();
               handleOpenDetail();

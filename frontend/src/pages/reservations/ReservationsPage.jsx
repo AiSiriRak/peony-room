@@ -89,7 +89,6 @@ function ReservationsPage() {
   const handleScopeChange = (nextScope) => {
     setAdminScope(nextScope);
     setActiveFilter("all");
-    refetch({ silent: true });
   };
 
   if (isLoading) {
@@ -190,10 +189,7 @@ function ReservationsPage() {
                 <button
                   key={tab.key}
                   type="button"
-                  onClick={() => {
-                    setActiveFilter(tab.key);
-                    refetch({ silent: true });
-                  }}
+                  onClick={() => setActiveFilter(tab.key)}
                   className={`px-4 py-1.5 rounded-full text-small font-semibold border transition cursor-pointer ${
                     isActive
                       ? "bg-primary-pink text-black border-dark-pink"

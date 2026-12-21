@@ -34,9 +34,13 @@ export function InvitationListCard({
       setIsSending(true);
       setInviteError("");
       setInviteSuccess("");
-      await onSendInvite(trimmed);
+      const result = await onSendInvite(trimmed);
       setEmail("");
-      setInviteSuccess(`Invitation sent to ${trimmed}.`);
+      setInviteSuccess(
+        result?.refreshed === false
+          ? `Invitation sent to ${trimmed}, but the list could not refresh automatically. Please reload the page.`
+          : `Invitation sent to ${trimmed}.`
+      );
     } catch (err) {
       setInviteError(
         err.response?.data?.message || "Failed to send invitation."
