@@ -295,7 +295,7 @@ exports.respondInvitation = async (req, res, next) => {
         // Line notification for inviter
         const inviter = await User.findById(invitation.inviter);
 
-        if (inviter.lineUserId) {
+        if (inviter?.lineUserId) {
             const reservation = await Reservation.findById(
                 invitation.reservation,
             );
